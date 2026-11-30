@@ -1,0 +1,343 @@
+import { useState } from "react"
+import { motion } from "motion/react"
+import { X, ArrowRight, User, GraduationCap, Building2, CreditCard, ShoppingBag } from "lucide-react"
+
+import { newProfile, type UserProfile } from "@/types/profile"
+import { SOURCE_OF_MONEY_OPTIONS, CATEGORY_SUGGESTIONS } from "@/types/profile"
+import { clearProfile } from "@/lib/storage"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Card } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
+
+const SOURCE_ICONS: Record<string, React.ElementType> = {
+  Parents: Building2,
+  "Part-Time / Internship": CreditCard,
+  Scholarship: GraduationCap,
+  Freelancing: Building2,
+  Other: ShoppingBag,
+}
+
+export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) => void }) {
+  const [form, setForm] = useState<UserProfile>(newProfile())
+  const [customCategory, setCustomCategory] = useState("")
+  const [customSource, setCustomSource] = useState("")
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [submitting, setSubmitting] = useState(false)
+
+  const setField = (updates: Partial<UserProfile>) =>
+    setForm((prev) => ({ ...prev, ...updates }))
+
+  const toggleCategory = (category: string) =>
+    setForm((prev) => ({
+      ...prev,
+      spendingCategories: prev.spendingCategories.includes(category)
+        ? prev.spendingCategories.filter((c) => c !== category)
+        : [...prev.spendingCategories, category],
+    }))
+
+  const removeCategory = (category: string) =>
+    setForm((prev) => ({
+      ...prev,
+      spendingCategories: prev.spendingCategories.filter((c) => c !== category),
+    }))
+
+  const addCustomCategory = () => {
+    const trimmed = customCategory.trim()
+    if (!trimmed || form.spendingCategories.includes(trimmed)) return
+    setForm((prev) => ({ ...prev, spendingCategories: [...prev.spendingCategories, trimmed] }))
+    setCustomCategory("")
+  }
+
+  const validate = (): boolean => {
+    const next: Record<string, string> = {}
+    if (!form.name.trim()) next.name = "Full name is required"
+    if (!form.studentLevel) next.studentLevel = "Select your student level"
+    if (!form.sourceOfMoney) next.sourceOfMoney = "Select your source of money"
+    if (!form.monthlyBudget || !(form.monthlyBudget > 0))
+      next.monthlyBudget = "Enter a valid monthly budget"
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!validate()) return
+    setSubmitting(true)
+    const profile: UserProfile = {
+      ...form,
+      name: form.name.trim(),
+      monthlyBudget: Number(form.monthlyBudget),
+      createdAt: new Date().toISOString(),
+    }
+    onComplete(profile)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-2xl mx-auto px-6 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="text-center mb-12"
+      >
+        <span className="inline-block px-3 py-1 rounded-full border border-border-muted text-[0.7rem] font-display font-semibold tracking-wider text-ink/60 mb-4">
+          Set up your ledger
+        </span>
+        <h1 className="font-display font-black text-3xl md:text-5xl tracking-tighter text-ink mb-4 leading-tight">
+          Welcome to Pocket Ink
+        </h1>
+        <p className="text-lg text-ink/60 font-sans max-w-md mx-auto leading-relaxed">
+          Build your student budget with warm ink on paper.
+        </p>
+      </motion.div>
+
+      <Card className="p-8 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="mb-6"
+        >
+          <Label>Full Name</Label>
+          <div className="relative mt-2">
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-ink/40" />
+            <Input
+              placeholder="Enter your full name"
+              value={form.name}
+              onChange={(e) => setField({ name: e.target.value })}
+              className="pl-10 error:border-accent"
+              error={Boolean(errors.name)}
+            />
+          </div>
+          {errors.name && (
+            <p className="mt-1 text-xs text-accent font-mono">{errors.name}</p>
+          )}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="mb-6"
+        >
+          <Label>Student Level</Label>
+          <div className="mt-2 flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setField({ studentLevel: "school" })}
+              className={cn(
+                "flex-1 px-4 py-3 text-sm font-medium",
+                form.studentLevel === "school"
+                  ? "bg-accent text-page border-transparent"
+                  : "",
+                form.studentLevel !== "school" &&
+                  "hover:bg-accent hover:text-page"
+              )}
+            >
+              School Student
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setField({ studentLevel: "college" })}
+              className={cn(
+                "flex-1 px-4 py-3 text-sm font-medium",
+                form.studentLevel === "college"
+                  ? "bg-accent text-page border-transparent"
+                  : "",
+                form.studentLevel !== "college" &&
+                  "hover:bg-accent hover:text-page"
+              )}
+            >
+              College Student
+            </Button>
+          </div>
+          {errors.studentLevel && (
+            <p className="mt-2 text-xs text-accent font-mono">{errors.studentLevel}</p>
+          )}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="mb-6"
+        >
+          <Label>Source of Money</Label>
+          <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+            {SOURCE_OF_MONEY_OPTIONS.map((source) => {
+              const active = form.sourceOfMoney === source
+              const Icon = SOURCE_ICONS[source]
+              return (
+                <Button
+                  key={source}
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setCustomSource("")
+                    setField({ sourceOfMoney: source })
+                  }}
+                  className={cn(
+                    "flex flex-col items-center gap-2 px-3 py-4 text-xs font-medium",
+                    active ? "bg-accent text-page border-transparent" : "",
+                    !active && "hover:bg-accent hover:text-page"
+                  )}
+                >
+                  <Icon className="h-5 w-5" />
+                  {source}
+                </Button>
+              )
+            })}
+          </div>
+          {form.sourceOfMoney === "Other" && (
+            <div className="mt-4">
+              <Label>Please specify</Label>
+              <Input
+                placeholder="e.g. Freelance design"
+                value={customSource}
+                onChange={(e) => {
+                  setCustomSource(e.target.value)
+                  setField({ sourceOfMoney: e.target.value })
+                }}
+                className="error:border-accent"
+                error={Boolean(errors.sourceOfMoney)}
+              />
+            </div>
+          )}
+          {errors.sourceOfMoney && (
+            <p className="mt-2 text-xs text-accent font-mono">{errors.sourceOfMoney}</p>
+          )}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+          className="mb-6"
+        >
+          <div className="flex items-baseline gap-2 mb-2">
+            <Label>Monthly Pocket Money</Label>
+            <span className="font-mono text-base">₹</span>
+          </div>
+          <div className="relative mt-2">
+            <Input
+              type="number"
+              placeholder="0"
+              value={String(form.monthlyBudget)}
+              onChange={(e) => setField({ monthlyBudget: Number(e.target.value) || 0 })}
+              className="font-mono text-2xl font-medium pl-8"
+              error={Boolean(errors.monthlyBudget)}
+            />
+          </div>
+          {errors.monthlyBudget && (
+            <p className="mt-1 text-xs text-accent font-mono">{errors.monthlyBudget}</p>
+          )}
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+        >
+          <div className="flex items-baseline gap-2 mb-3">
+            <Label>Where You Spend</Label>
+            <span className="text-xs font-mono text-ink/50">Categories</span>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {form.spendingCategories.map((category) => (
+              <div
+                key={category}
+                onClick={() => toggleCategory(category)}
+                className={cn(
+                  "relative inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                  form.spendingCategories.includes(category)
+                    ? "border-accent bg-accent text-page"
+                    : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
+                )}
+              >
+                {category}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    removeCategory(category)
+                  }}
+                  className="ml-1 p-0 text-ink/60 hover:text-accent"
+                  aria-label={`Remove ${category}`}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="flex items-end gap-2">
+            <Input
+              placeholder="Add a category…"
+              value={customCategory}
+              onChange={(e) => setCustomCategory(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addCustomCategory()}
+              className="flex-1"
+            />
+            <Button
+              type="button"
+              variant="accent"
+              onClick={addCustomCategory}
+              className="px-4 py-2 text-xs"
+              disabled={submitting}
+            >
+              + Add
+            </Button>
+          </div>
+          <div className="flex flex-wrap gap-2 mt-4">
+            <span className="text-xs font-medium text-ink/50">Quick add:</span>
+            {CATEGORY_SUGGESTIONS.map((suggestion) => (
+                <Button
+                  key={suggestion}
+                  type="button"
+                  variant="outline"
+                  onClick={() => toggleCategory(suggestion)}
+                className={cn(
+                  "text-xs px-3 py-2",
+                  form.spendingCategories.includes(suggestion)
+                    ? "bg-accent text-page border-transparent"
+                    : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
+                )}
+              >
+                {suggestion}
+              </Button>
+            ))}
+          </div>
+          <p className="mt-3 text-[0.75rem] font-sans text-ink/50">
+            You can add more categories anytime later.
+          </p>
+        </motion.div>
+      </Card>
+
+      <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between mt-2">
+        <Button type="submit" className="w-full sm:w-auto font-display" disabled={submitting}>
+          {submitting ? "Starting…" : "Start Tracking →"}
+          <ArrowRight className="ml-2 h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            if (window.confirm("Reset your profile?")) {
+              clearProfile()
+              setForm(newProfile())
+              setCustomCategory("")
+              setCustomSource("")
+              setErrors({})
+            }
+          }}
+          className="w-full sm:w-auto font-display"
+          disabled={submitting}
+        >
+          Reset Profile
+        </Button>
+      </div>
+    </form>
+  )
+}

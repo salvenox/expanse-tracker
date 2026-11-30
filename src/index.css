@@ -1,0 +1,64 @@
+@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;600;900&display=swap");
+
+@import "tailwindcss";
+
+@theme {
+  --ea-page: #f6f4f0;
+  --ea-ink: #171412;
+  --ea-accent: #ff4829;
+  --ea-surface: #ebe7df;
+  --ea-border: rgb(23 20 18 / 0.15);
+
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Figtree", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: var(--ea-page);
+  --color-ink: var(--ea-ink);
+  --color-accent: var(--ea-accent);
+  --color-surface: var(--ea-surface);
+  --color-border-muted: var(--ea-border);
+}
+
+html,
+body {
+  background-color: var(--ea-page);
+  color: var(--ea-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv01", "cv02", "cv03", "cv04";
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.bg-page {
+  background-color: var(--ea-page);
+}
+
+.bg-surface {
+  background-color: var(--ea-surface);
+}
+
+.text-ink {
+  color: var(--ea-ink);
+}
+
+.text-accent {
+  color: var(--ea-accent);
+}
+
+.border-muted {
+  border-color: var(--ea-border);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}

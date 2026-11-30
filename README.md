@@ -1,32 +1,35 @@
-# React + TypeScript + Vite
+# expanse-tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Pocket Ink — AI driven expense tracker for students with an editorial cream-and-ink design theme.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 + TypeScript + Vite 8
+- Tailwind CSS v4 (PostCSS)
+- shadcn/ui structure (`src/components/ui`)
+- lucide-react, motion (framer-motion)
+- localStorage persistence
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Onboarding flow: name, student level, source of money, monthly budget, custom categories
+- Main dashboard: expense logging with quantity counter, unit price × quantity, date picker
+- Recent transactions ledger with delete and inline validation
+- Monthly calendar grid with date breakdown panel and category-wise progress bars
+- Extra money / inflow tracking with live balance and wise daily spend indicator
+- Settings modal: edit profile, manage categories, start new month, switch/reset user
+- CSV export of expenses and inflows
+- Responsive layout with motion/react entrance animations
 
-## Expanding the Oxlint configuration
+## Theme
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+- Page background: Warm Cream `#F6F4F0`
+- Primary text / ink: Deep Charcoal `#171412`
+- Primary accent: Vibrant Vermilion `#FF4829`
+- Fonts: Inter (display), Figtree (body), IBM Plex Mono (numbers/currency/dates)
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## Scripts
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- `npm run dev` — start dev server
+- `npm run build` — TypeScript check + production build
+- `npm run lint` — run oxlint

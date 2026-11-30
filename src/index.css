@@ -62,3 +62,91 @@ body {
 .font-display {
   font-family: var(--font-display);
 }
+
+/* Modern card variants */
+.card {
+  @apply rounded-xl border border-border-muted bg-surface shadow-sm transition-all duration-200 hover:shadow-md;
+}
+
+.card-hover {
+  @apply rounded-xl border border-border-muted bg-surface shadow-sm transition-all duration-200 hover:shadow-md hover:border-accent/50;
+}
+
+/* Section headers */
+.section-header {
+  @apply flex items-baseline justify-between mb-6;
+}
+
+.section-title {
+  @apply font-display font-black text-xl text-ink tracking-tight;
+}
+
+.section-subtitle {
+  @apply text-[0.7rem] font-sans text-ink/50;
+}
+
+/* Form group styling */
+.form-group {
+  @apply flex flex-col gap-2;
+}
+
+.form-label {
+  @apply text-xs font-display font-semibold text-ink/50 tracking-wider uppercase;
+}
+
+.form-input-focus {
+  @apply focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent;
+}
+
+/* Pill tabs for view switcher */
+.pill-tab {
+  @apply rounded-full px-4 py-2 text-xs font-display tracking-tight transition-all duration-200;
+}
+
+.pill-tab-active {
+  @apply bg-accent text-page shadow-sm;
+}
+
+.pill-tab-inactive {
+  @apply border border-border-muted bg-surface text-ink hover:bg-surface/80 hover:border-accent/50;
+}
+
+/* Metric card accent variants */
+.metric-primary {
+  @apply border-border-muted bg-surface text-ink;
+}
+
+.metric-success {
+  @apply border-border-muted bg-surface text-ink;
+}
+
+.metric-warning {
+  @apply border-accent bg-accent text-page;
+}
+
+/* Table row styling (use `group` class directly in JSX) */
+.table-row {
+  @apply border-b border-border-muted hover:bg-surface/50 transition-colors;
+}
+
+/* Badge styling */
+.badge {
+  @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[0.65rem] font-display font-medium;
+}
+
+.badge-category {
+  @apply border-border-muted bg-surface text-ink/70;
+}
+
+.badge-inflow {
+  @apply border-accent/30 bg-accent/10 text-accent;
+}
+
+.badge-low-balance {
+  @apply border-page bg-page text-ink;
+}
+
+/* Empty state */
+.empty-state {
+  @apply text-center py-12;
+}

@@ -92,27 +92,29 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
         </p>
       </motion.div>
 
-      <Card className="p-8 mb-8">
+      <Card className="p-8 mb-8 card-hover">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="mb-6"
         >
-          <Label>Full Name</Label>
-          <div className="relative mt-2">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-ink/40" />
-            <Input
-              placeholder="Enter your full name"
-              value={form.name}
-              onChange={(e) => setField({ name: e.target.value })}
-              className="pl-10 error:border-accent"
-              error={Boolean(errors.name)}
-            />
+          <div className="form-group">
+            <Label>Full Name</Label>
+            <div className="relative mt-2">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-ink/40" />
+              <Input
+                placeholder="Enter your full name"
+                value={form.name}
+                onChange={(e) => setField({ name: e.target.value })}
+                className="pl-10 error:border-accent form-input-focus"
+                error={Boolean(errors.name)}
+              />
+            </div>
+            {errors.name && (
+              <p className="mt-1 text-xs text-accent font-mono">{errors.name}</p>
+            )}
           </div>
-          {errors.name && (
-            <p className="mt-1 text-xs text-accent font-mono">{errors.name}</p>
-          )}
         </motion.div>
 
         <motion.div
@@ -121,42 +123,44 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
           transition={{ delay: 0.2 }}
           className="mb-6"
         >
-          <Label>Student Level</Label>
-          <div className="mt-2 flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setField({ studentLevel: "school" })}
-              className={cn(
-                "flex-1 px-4 py-3 text-sm font-medium",
-                form.studentLevel === "school"
-                  ? "bg-accent text-page border-transparent"
-                  : "",
-                form.studentLevel !== "school" &&
-                  "hover:bg-accent hover:text-page"
-              )}
-            >
-              School Student
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setField({ studentLevel: "college" })}
-              className={cn(
-                "flex-1 px-4 py-3 text-sm font-medium",
-                form.studentLevel === "college"
-                  ? "bg-accent text-page border-transparent"
-                  : "",
-                form.studentLevel !== "college" &&
-                  "hover:bg-accent hover:text-page"
-              )}
-            >
-              College Student
-            </Button>
+          <div className="form-group">
+            <Label>Student Level</Label>
+            <div className="mt-2 flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setField({ studentLevel: "school" })}
+                className={cn(
+                  "flex-1 px-4 py-3 text-sm font-medium",
+                  form.studentLevel === "school"
+                    ? "bg-accent text-page border-transparent"
+                    : "",
+                  form.studentLevel !== "school" &&
+                    "hover:bg-accent hover:text-page"
+                )}
+              >
+                School Student
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setField({ studentLevel: "college" })}
+                className={cn(
+                  "flex-1 px-4 py-3 text-sm font-medium",
+                  form.studentLevel === "college"
+                    ? "bg-accent text-page border-transparent"
+                    : "",
+                  form.studentLevel !== "college" &&
+                    "hover:bg-accent hover:text-page"
+                )}
+              >
+                College Student
+              </Button>
+            </div>
+            {errors.studentLevel && (
+              <p className="mt-2 text-xs text-accent font-mono">{errors.studentLevel}</p>
+            )}
           </div>
-          {errors.studentLevel && (
-            <p className="mt-2 text-xs text-accent font-mono">{errors.studentLevel}</p>
-          )}
         </motion.div>
 
         <motion.div
@@ -165,50 +169,52 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
           transition={{ delay: 0.3 }}
           className="mb-6"
         >
-          <Label>Source of Money</Label>
-          <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
-            {SOURCE_OF_MONEY_OPTIONS.map((source) => {
-              const active = form.sourceOfMoney === source
-              const Icon = SOURCE_ICONS[source]
-              return (
-                <Button
-                  key={source}
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    setCustomSource("")
-                    setField({ sourceOfMoney: source })
-                  }}
-                  className={cn(
-                    "flex flex-col items-center gap-2 px-3 py-4 text-xs font-medium",
-                    active ? "bg-accent text-page border-transparent" : "",
-                    !active && "hover:bg-accent hover:text-page"
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                  {source}
-                </Button>
-              )
-            })}
-          </div>
-          {form.sourceOfMoney === "Other" && (
-            <div className="mt-4">
-              <Label>Please specify</Label>
-              <Input
-                placeholder="e.g. Freelance design"
-                value={customSource}
-                onChange={(e) => {
-                  setCustomSource(e.target.value)
-                  setField({ sourceOfMoney: e.target.value })
-                }}
-                className="error:border-accent"
-                error={Boolean(errors.sourceOfMoney)}
-              />
+          <div className="form-group">
+            <Label>Source of Money</Label>
+            <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+              {SOURCE_OF_MONEY_OPTIONS.map((source) => {
+                const active = form.sourceOfMoney === source
+                const Icon = SOURCE_ICONS[source]
+                return (
+                  <Button
+                    key={source}
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setCustomSource("")
+                      setField({ sourceOfMoney: source })
+                    }}
+                    className={cn(
+                      "flex flex-col items-center gap-2 px-3 py-4 text-xs font-medium",
+                      active ? "bg-accent text-page border-transparent" : "",
+                      !active && "hover:bg-accent hover:text-page"
+                    )}
+                  >
+                    <Icon className="h-5 w-5" />
+                    {source}
+                  </Button>
+                )
+              })}
             </div>
-          )}
-          {errors.sourceOfMoney && (
-            <p className="mt-2 text-xs text-accent font-mono">{errors.sourceOfMoney}</p>
-          )}
+            {form.sourceOfMoney === "Other" && (
+              <div className="mt-4 form-group">
+                <Label>Please specify</Label>
+                <Input
+                  placeholder="e.g. Freelance design"
+                  value={customSource}
+                  onChange={(e) => {
+                    setCustomSource(e.target.value)
+                    setField({ sourceOfMoney: e.target.value })
+                  }}
+                  className="error:border-accent form-input-focus"
+                  error={Boolean(errors.sourceOfMoney)}
+                />
+              </div>
+            )}
+            {errors.sourceOfMoney && (
+              <p className="mt-2 text-xs text-accent font-mono">{errors.sourceOfMoney}</p>
+            )}
+          </div>
         </motion.div>
 
         <motion.div
@@ -217,7 +223,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
           transition={{ delay: 0.4 }}
           className="mb-6"
         >
-          <div className="flex items-baseline gap-2 mb-2">
+          <div className="flex items-baseline gap-2 mb-2 form-group">
             <Label>Monthly Pocket Money</Label>
             <span className="font-mono text-base">₹</span>
           </div>
@@ -227,13 +233,13 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
               placeholder="0"
               value={String(form.monthlyBudget)}
               onChange={(e) => setField({ monthlyBudget: Number(e.target.value) || 0 })}
-              className="font-mono text-2xl font-medium pl-8"
+              className="font-mono text-2xl font-medium pl-8 form-input-focus"
               error={Boolean(errors.monthlyBudget)}
             />
+            {errors.monthlyBudget && (
+              <p className="mt-1 text-xs text-accent font-mono">{errors.monthlyBudget}</p>
+            )}
           </div>
-          {errors.monthlyBudget && (
-            <p className="mt-1 text-xs text-accent font-mono">{errors.monthlyBudget}</p>
-          )}
         </motion.div>
 
         <motion.div
@@ -278,7 +284,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
               value={customCategory}
               onChange={(e) => setCustomCategory(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && addCustomCategory()}
-              className="flex-1"
+              className="flex-1 form-input-focus"
             />
             <Button
               type="button"
@@ -298,15 +304,15 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
                   type="button"
                   variant="outline"
                   onClick={() => toggleCategory(suggestion)}
-                className={cn(
-                  "text-xs px-3 py-2",
-                  form.spendingCategories.includes(suggestion)
-                    ? "bg-accent text-page border-transparent"
-                    : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
-                )}
-              >
-                {suggestion}
-              </Button>
+                  className={cn(
+                    "text-xs px-3 py-2",
+                    form.spendingCategories.includes(suggestion)
+                      ? "bg-accent text-page border-transparent"
+                      : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
+                  )}
+                >
+                  {suggestion}
+                </Button>
             ))}
           </div>
           <p className="mt-3 text-[0.75rem] font-sans text-ink/50">
@@ -316,7 +322,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
       </Card>
 
       <div className="flex flex-col sm:flex-row sm:items-end gap-3 justify-between mt-2">
-        <Button type="submit" className="w-full sm:w-auto font-display" disabled={submitting}>
+        <Button type="submit" className="w-full sm:w-auto font-display py-2.5" disabled={submitting}>
           {submitting ? "Starting…" : "Start Tracking →"}
           <ArrowRight className="ml-2 h-4 w-4" />
         </Button>
@@ -332,7 +338,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
               setErrors({})
             }
           }}
-          className="w-full sm:w-auto font-display"
+          className="w-full sm:w-auto font-display py-2.5"
           disabled={submitting}
         >
           Reset Profile

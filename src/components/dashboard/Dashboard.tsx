@@ -315,57 +315,58 @@ export function Dashboard({
 
   return (
     <div className="bg-page text-ink min-h-screen">
-      {/* Top Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
+      {/* Top Navigation */}
+      <motion.nav
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-2xl px-6 py-8"
+        className="sticky top-0 z-40 border-b border-border-muted bg-page/90 backdrop-blur-md"
       >
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-          <div>
-            <span className="font-display font-black text-2xl md:text-3xl tracking-tighter text-ink">
-              {profile.name}
-            </span>
-            <p className="text-sm text-ink/60 font-sans mt-1">
-              Your ledger · {new Date().toLocaleDateString(undefined, {
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1 text-[0.7rem] font-display font-semibold text-ink/60">
-              <User className="h-3 w-3" />
-              {profile.studentLevel === "school" ? "School" : "College"} Student
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1 text-[0.7rem] font-display font-semibold text-ink/60">
-              {profile.sourceOfMoney}
-            </span>
-            <Button
-              variant="outline"
-              onClick={() => setSettingsOpen(true)}
-              className="text-xs px-3 py-1.5 font-display"
-            >
-              <Settings className="ml-2 h-3 w-3" /> Settings
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleSwitchUser}
-              className="text-xs px-3 py-1.5 font-display border-accent text-accent"
-            >
-              <RotateCcw className="ml-2 h-3 w-3" /> Switch User
-            </Button>
+        <div className="mx-auto max-w-2xl px-6 py-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <span className="font-display font-black text-xl md:text-2xl tracking-tighter text-ink">
+                {profile.name}
+              </span>
+              <span className="text-xs font-display font-semibold text-ink/40 tracking-tighter uppercase">· Ledger</span>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1.5 text-[0.65rem] font-display font-semibold text-ink/60">
+                <User className="h-3 w-3" />
+                {profile.studentLevel === "school" ? "School" : "College"} Student
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1.5 text-[0.65rem] font-display font-semibold text-ink/60">
+                {profile.sourceOfMoney}
+              </span>
+              <Button
+                variant="outline"
+                onClick={() => setSettingsOpen(true)}
+                className="text-xs px-3 py-1.5 font-display border-border-muted hover:border-accent hover:text-accent"
+              >
+                <Settings className="ml-1.5 h-3 w-3" /> Settings
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleSwitchUser}
+                className="text-xs px-3 py-1.5 font-display border-accent text-accent hover:bg-accent hover:text-page"
+              >
+                <RotateCcw className="ml-1.5 h-3 w-3" /> Switch User
+              </Button>
+            </div>
           </div>
         </div>
+      </motion.nav>
 
+      <main className="mx-auto max-w-2xl px-6 py-10">
         {/* View Switcher */}
         <div className="flex items-center gap-2 mb-8">
           <Button
             type="button"
             variant={activeView === "ledger" ? "accent" : "outline"}
             onClick={() => setActiveView("ledger")}
-            className="flex-1 px-4 py-2 text-xs font-display tracking-tight"
+            className={cn(
+              "pill-tab flex-1 px-4 py-2.5",
+              activeView === "ledger" ? "pill-tab-active" : "pill-tab-inactive"
+            )}
           >
             <List className="mr-2 h-3 w-3" /> Daily Ledger
           </Button>
@@ -373,7 +374,10 @@ export function Dashboard({
             type="button"
             variant={activeView === "calendar" ? "accent" : "outline"}
             onClick={() => setActiveView("calendar")}
-            className="flex-1 px-4 py-2 text-xs font-display tracking-tight"
+            className={cn(
+              "pill-tab flex-1 px-4 py-2.5",
+              activeView === "calendar" ? "pill-tab-active" : "pill-tab-inactive"
+            )}
           >
             <Calendar className="mr-2 h-3 w-3" /> Calendar & Insights
           </Button>
@@ -381,7 +385,7 @@ export function Dashboard({
 
         {/* Metric Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-          <Card className="p-6">
+          <Card className="p-6 metric-primary">
             <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
               Total Available Funds
             </p>
@@ -395,7 +399,7 @@ export function Dashboard({
               Fixed: ₹{profile.monthlyBudget} · Extra: ₹{totalExtraIncome}
             </p>
           </Card>
-          <Card className="p-6">
+          <Card className="p-6 metric-success">
             <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
               Total Spent
             </p>
@@ -409,9 +413,7 @@ export function Dashboard({
           <Card
             className={cn(
               "p-6",
-              isLowBalance
-                ? "border-accent bg-accent text-page"
-                : "border-border-muted bg-surface text-ink"
+              isLowBalance ? "metric-warning" : "metric-primary"
             )}
           >
             <div className="flex items-baseline gap-1 mb-1">
@@ -419,7 +421,7 @@ export function Dashboard({
                 Remaining Balance
               </span>
               {isLowBalance && (
-                <span className="ml-2 inline-flex items-center gap-1 rounded border border-page bg-page text-ink px-2 py-0.5 text-[0.65rem] font-black uppercase">
+                <span className="ml-2 badge badge-low-balance">
                   Low Balance
                 </span>
               )}
@@ -442,7 +444,7 @@ export function Dashboard({
               </div>
             </div>
           </Card>
-          <Card className="p-6">
+          <Card className="p-6 metric-primary">
             <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
               Source Breakdown
             </p>
@@ -467,12 +469,10 @@ export function Dashboard({
         {activeView === "ledger" ? (
           <>
             {/* Expense Log Form */}
-            <Card className="p-8 mb-10">
+            <Card className="p-8 mb-10 card-hover">
               <form onSubmit={(e) => { e.preventDefault(); addExpense() }} className="space-y-6">
-                <div className="flex items-baseline justify-between mb-2">
-                  <h2 className="font-display font-black text-xl text-ink tracking-tight">
-                    Log Daily Expense
-                  </h2>
+                <div className="section-header">
+                  <h2 className="section-title">Log Daily Expense</h2>
                   <div className="flex items-center gap-2">
                     <Button
                       type="button"
@@ -487,7 +487,7 @@ export function Dashboard({
                         type="button"
                         variant="outline"
                         onClick={exportCSV}
-                        className="px-4 py-2 text-xs font-display tracking-tight"
+                        className="px-4 py-2 text-xs font-display tracking-tight border-border-muted hover:border-accent hover:text-accent"
                       >
                         <Download className="mr-2 h-3 w-3" /> Export CSV
                       </Button>
@@ -496,13 +496,13 @@ export function Dashboard({
                 </div>
 
                 {addError && (
-                  <div className="rounded-sm border border-accent bg-accent/10 p-3 text-accent text-sm font-mono">
+                  <div className="rounded-lg border border-accent bg-accent/10 p-3 text-accent text-sm font-mono">
                     {addError}
                   </div>
                 )}
 
                 {showInflowForm && (
-                  <div className="rounded-sm border border-border-muted bg-surface p-4">
+                  <div className="rounded-xl border border-border-muted bg-surface p-5">
                     <h3 className="font-display font-black text-sm text-ink tracking-wider uppercase mb-3">
                       + Add Money
                     </h3>
@@ -510,7 +510,7 @@ export function Dashboard({
                       onSubmit={(e) => e.preventDefault()}
                       className="grid grid-cols-1 md:grid-cols-3 gap-4"
                     >
-                      <div className="flex flex-col gap-2">
+                      <div className="form-group">
                         <Label>Source / Note</Label>
                         <Input
                           placeholder="e.g. Gift, Freelance, Refund"
@@ -518,11 +518,11 @@ export function Dashboard({
                           onChange={(e) =>
                             setInflowForm({ ...inflowForm, source: e.target.value })
                           }
-                          className="error:border-accent"
+                          className="error:border-accent form-input-focus"
                           error={Boolean(!inflowForm.source.trim() && inflowForm.source.length > 0)}
                         />
                       </div>
-                      <div className="flex flex-col gap-2">
+                      <div className="form-group">
                         <Label>Amount (₹)</Label>
                         <div className="relative">
                           <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-ink/60">
@@ -535,12 +535,12 @@ export function Dashboard({
                             onChange={(e) =>
                               setInflowForm({ ...inflowForm, amount: Number(e.target.value) || 0 })
                             }
-                            className="font-mono text-lg font-medium pl-8 error:border-accent"
+                            className="font-mono text-lg font-medium pl-8 error:border-accent form-input-focus"
                             error={Boolean(Number(inflowForm.amount) <= 0)}
                           />
                         </div>
                       </div>
-                      <div className="flex flex-col gap-2">
+                      <div className="form-group">
                         <Label>Date</Label>
                         <Input
                           type="date"
@@ -548,7 +548,7 @@ export function Dashboard({
                           onChange={(e) =>
                             setInflowForm({ ...inflowForm, date: e.target.value })
                           }
-                          className="font-sans text-sm"
+                          className="font-sans text-sm form-input-focus"
                         />
                       </div>
                       <div className="flex items-end">
@@ -575,187 +575,185 @@ export function Dashboard({
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {/* Category Selector */}
-                <div className="flex flex-col gap-2">
-                  <Label>Category</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {categories.map((cat) => (
+                  {/* Category Selector */}
+                  <div className="form-group">
+                    <Label>Category</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {categories.map((cat) => (
+                        <Button
+                          key={cat}
+                          type="button"
+                          variant="outline"
+                          onClick={() => setField("category", cat)}
+                          className={cn(
+                            "text-xs px-3 py-2 font-medium",
+                            form.category === cat
+                              ? "bg-accent text-page border-transparent"
+                              : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
+                          )}
+                        >
+                          {cat}
+                        </Button>
+                      ))}
                       <Button
-                        key={cat}
                         type="button"
                         variant="outline"
-                        onClick={() => setField("category", cat)}
-                        className={cn(
-                          "text-xs px-3 py-2 font-medium",
-                          form.category === cat
-                            ? "bg-accent text-page border-transparent"
-                            : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
-                        )}
+                        onClick={() => setShowNewCategoryInput(true)}
+                        className="text-xs px-3 py-2 font-medium"
                       >
-                        {cat}
-                      </Button>
-                    ))}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setShowNewCategoryInput(true)}
-                      className="text-xs px-3 py-2 font-medium"
-                    >
-                      <Plus className="h-3 w-3 mr-1" /> New Category
-                    </Button>
-                  </div>
-                  {showNewCategoryInput && (
-                    <div className="mt-2 flex items-end gap-2">
-                      <Input
-                        placeholder="New category name"
-                        value={newCategory}
-                        onChange={(e) => setNewCategory(e.target.value)}
-                        className="flex-1"
-                        onKeyDown={(e) => e.key === "Enter" && addCategory()}
-                      />
-                      <Button
-                        type="button"
-                        variant="accent"
-                        onClick={addCategory}
-                        className="px-3 py-1.5 text-xs"
-                        disabled={
-                          !newCategory.trim() ||
-                          categories.includes(newCategory.trim())
-                        }
-                      >
-                        Add
+                        <Plus className="h-3 w-3 mr-1" /> New Category
                       </Button>
                     </div>
-                  )}
-                </div>
-
-                {/* Item / Expense Name */}
-                <div className="flex flex-col gap-2">
-                  <Label>Item</Label>
-                  <Input
-                    placeholder="What did you spend on?"
-                    value={form.item}
-                    onChange={(e) => setField("item", e.target.value)}
-                    className="error:border-accent"
-                    error={Boolean(form.item.trim() === "")}
-                  />
-                </div>
-
-                {/* Quantity Counter */}
-                <div className="flex flex-col gap-2">
-                  <Label>Quantity</Label>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleQuantityChange(-1)}
-                      className="h-10 w-10 p-0 font-mono text-accent"
-                    >
-                      −
-                    </Button>
-                    <span className="font-mono text-lg font-medium text-ink w-8 text-center">
-                      {form.quantity}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleQuantityChange(1)}
-                      className="h-10 w-10 p-0 font-mono text-accent"
-                    >
-                      +
-                    </Button>
+                    {showNewCategoryInput && (
+                      <div className="mt-2 flex items-end gap-2">
+                        <Input
+                          placeholder="New category name"
+                          value={newCategory}
+                          onChange={(e) => setNewCategory(e.target.value)}
+                          className="flex-1 form-input-focus"
+                          onKeyDown={(e) => e.key === "Enter" && addCategory()}
+                        />
+                        <Button
+                          type="button"
+                          variant="accent"
+                          onClick={addCategory}
+                          className="px-3 py-1.5 text-xs"
+                          disabled={
+                            !newCategory.trim() ||
+                            categories.includes(newCategory.trim())
+                          }
+                        >
+                          Add
+                        </Button>
+                      </div>
+                    )}
                   </div>
-                  <p className="text-[0.7rem] font-sans text-ink/50">
-                    units / items
-                  </p>
-                </div>
 
-                {/* Amount / Entry Mode */}
-                <div className="flex flex-col gap-2">
-                  <Label>Amount</Label>
-                  <div className="flex items-center gap-2 mb-2">
-                    <Button
-                      type="button"
-                      variant={form.entryMode === "unit" ? "accent" : "outline"}
-                      onClick={toggleEntryMode}
-                      className="px-3 py-1.5 text-xs font-display"
-                    >
-                      {form.entryMode === "unit" ? "Price × Qty" : "Enter Total"}
-                    </Button>
-                  </div>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-ink/60">
-                      ₹
-                    </span>
+                  {/* Item / Expense Name */}
+                  <div className="form-group">
+                    <Label>Item</Label>
                     <Input
-                      type="number"
-                      placeholder={form.entryMode === "unit" ? "Unit Price" : "Total Amount"}
-                      value={
-                        form.entryMode === "unit"
-                          ? String(form.unitPrice)
-                          : String(form.total)
-                      }
-                      onChange={
-                        form.entryMode === "unit"
-                          ? handleUnitPriceChange
-                          : handleTotalChange
-                      }
-                      className={cn(
-                        "font-mono text-lg font-medium pl-8",
-                        form.entryMode === "unit"
-                          ? "error:border-accent"
-                          : ""
-                      )}
-                      error={
-                        form.entryMode === "unit"
-                          ? Boolean(form.unitPrice <= 0)
-                          : Boolean(form.total <= 0)
-                      }
+                      placeholder="What did you spend on?"
+                      value={form.item}
+                      onChange={(e) => setField("item", e.target.value)}
+                      className="error:border-accent form-input-focus"
+                      error={Boolean(form.item.trim() === "")}
                     />
                   </div>
-                  <div className="flex items-baseline gap-1 mt-1">
-                    <span className="font-mono text-xs text-ink/50">Total:</span>
-                    <span className="font-mono text-sm font-medium text-accent">
-                      ₹{form.total}
-                    </span>
+
+                  {/* Quantity Counter */}
+                  <div className="form-group">
+                    <Label>Quantity</Label>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleQuantityChange(-1)}
+                        className="h-10 w-10 p-0 font-mono text-accent border-border-muted hover:border-accent hover:text-accent"
+                      >
+                        −
+                      </Button>
+                      <span className="font-mono text-lg font-medium text-ink w-8 text-center">
+                        {form.quantity}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleQuantityChange(1)}
+                        className="h-10 w-10 p-0 font-mono text-accent border-border-muted hover:border-accent hover:text-accent"
+                      >
+                        +
+                      </Button>
+                    </div>
+                    <p className="text-[0.7rem] font-sans text-ink/50">
+                      units / items
+                    </p>
+                  </div>
+
+                  {/* Amount / Entry Mode */}
+                  <div className="form-group">
+                    <Label>Amount</Label>
+                    <div className="flex items-center gap-2 mb-2">
+                      <Button
+                        type="button"
+                        variant={form.entryMode === "unit" ? "accent" : "outline"}
+                        onClick={toggleEntryMode}
+                        className="px-3 py-1.5 text-xs font-display"
+                      >
+                        {form.entryMode === "unit" ? "Price × Qty" : "Enter Total"}
+                      </Button>
+                    </div>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-ink/60">
+                        ₹
+                      </span>
+                      <Input
+                        type="number"
+                        placeholder={form.entryMode === "unit" ? "Unit Price" : "Total Amount"}
+                        value={
+                          form.entryMode === "unit"
+                            ? String(form.unitPrice)
+                            : String(form.total)
+                        }
+                        onChange={
+                          form.entryMode === "unit"
+                            ? handleUnitPriceChange
+                            : handleTotalChange
+                        }
+                        className={cn(
+                          "font-mono text-lg font-medium pl-8 form-input-focus",
+                          form.entryMode === "unit"
+                            ? "error:border-accent"
+                            : ""
+                        )}
+                        error={
+                          form.entryMode === "unit"
+                            ? Boolean(form.unitPrice <= 0)
+                            : Boolean(form.total <= 0)
+                        }
+                      />
+                    </div>
+                    <div className="flex items-baseline gap-1 mt-1">
+                      <span className="font-mono text-xs text-ink/50">Total:</span>
+                      <span className="font-mono text-sm font-medium text-accent">
+                        ₹{form.total}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Date Selector */}
+                  <div className="form-group">
+                    <Label>Date</Label>
+                    <Input
+                      type="date"
+                      value={form.date}
+                      onChange={(e) => setField("date", e.target.value)}
+                      className="font-sans text-sm form-input-focus"
+                    />
                   </div>
                 </div>
 
-                {/* Date Selector */}
-                <div className="flex flex-col gap-2">
-                  <Label>Date</Label>
-                  <Input
-                    type="date"
-                    value={form.date}
-                    onChange={(e) => setField("date", e.target.value)}
-                    className="font-sans text-sm"
-                  />
+                <div className="mt-6">
+                  <Button
+                    type="submit"
+                    variant="default"
+                    className="w-full font-display py-3"
+                  >
+                    Add Expense →
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
                 </div>
-              </div>
-
-              <div className="mt-6">
-                <Button
-                  type="submit"
-                  variant="default"
-                  className="w-full font-display"
-                >
-                  Add Expense →
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-              </div>
-              </form>
+                </form>
             </Card>
 
             {/* Recent Transactions Ledger */}
-            <Card className="p-8 mb-10">
-              <div className="flex items-baseline gap-2 mb-6">
-                <h2 className="font-display font-black text-xl text-ink tracking-tight">
-                  Recent Transactions
-                </h2>
+            <Card className="p-8 mb-10 card-hover">
+              <div className="section-header">
+                <h2 className="section-title">Recent Transactions</h2>
               </div>
 
               {sortedExpenses.length === 0 && inflows.length === 0 ? (
-                <div className="text-center py-12">
+                <div className="empty-state">
                   <p className="text-ink/50 font-sans">No transactions yet.</p>
                   <p className="text-[0.7rem] font-sans text-ink/40 mt-1">
                     Log your first expense or add money above.
@@ -806,7 +804,7 @@ export function Dashboard({
                             return (
                               <tr
                                 key={activity.id}
-                                className="border-b border-border-muted hover:bg-surface/50 transition-colors group"
+                                className="table-row"
                               >
                                 <td className="py-4 font-sans text-sm text-ink/70">
                                   {activity.date}
@@ -815,7 +813,7 @@ export function Dashboard({
                                   {activity.item}
                                 </td>
                                 <td className="py-4">
-                                  <span className="inline-flex items-center gap-1 rounded border border-border-muted bg-surface px-2 py-0.5 text-[0.65rem] font-display font-medium text-ink/70">
+                                  <span className="badge badge-category">
                                     {activity.category}
                                   </span>
                                 </td>
@@ -846,7 +844,7 @@ export function Dashboard({
                           return (
                             <tr
                               key={activity.id}
-                              className="border-b border-border-muted hover:bg-surface/50 transition-colors group"
+                              className="table-row"
                             >
                               <td className="py-4 font-sans text-sm text-ink/70">
                                 {activity.date}
@@ -855,7 +853,7 @@ export function Dashboard({
                                 {activity.source}
                               </td>
                               <td className="py-4">
-                                <span className="inline-flex items-center gap-1 rounded border border-accent/30 bg-accent/10 px-2 py-0.5 text-[0.65rem] font-display font-medium text-accent">
+                                <span className="badge badge-inflow">
                                   Inflow
                                 </span>
                               </td>
@@ -904,7 +902,7 @@ export function Dashboard({
           onClose={() => setSettingsOpen(false)}
           onResetUser={onReset}
         />
-      </motion.div>
+      </main>
     </div>
   )
 }

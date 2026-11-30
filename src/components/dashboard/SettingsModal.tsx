@@ -29,7 +29,7 @@ export function SettingsModal({
     sourceOfMoney: profile.sourceOfMoney,
     monthlyBudget: String(profile.monthlyBudget),
   })
-  const [categories, setCategories] = useState<string[]>(profile.spendingCategories)
+  const [categories, setCategories] = useState<string[]>(profile.spendingCategories || [])
   const [newCategory, setNewCategory] = useState("")
   const [confirmMode, setConfirmMode] = useState<"none" | "newMonth" | "resetUser">("none")
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -117,7 +117,7 @@ export function SettingsModal({
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="w-full max-w-md bg-surface text-ink rounded-sm border border-border-muted p-8 shadow-2xl"
+            className="w-full max-w-md bg-surface text-ink rounded-xl border border-border-muted p-8 shadow-2xl"
           >
             <div className="flex items-baseline justify-between mb-6">
               <div>
@@ -142,7 +142,7 @@ export function SettingsModal({
 
             {/* Confirmation overlays */}
             {confirmMode === "newMonth" && (
-              <Card className="p-6 mb-6 border-accent bg-accent/10">
+              <Card className="p-6 mb-6 card-hover border-accent bg-accent/5">
                 <h3 className="font-display font-black text-lg text-accent mb-2">
                   Start New Month
                 </h3>
@@ -170,7 +170,7 @@ export function SettingsModal({
             )}
 
             {confirmMode === "resetUser" && (
-              <Card className="p-6 mb-6 border-accent bg-accent/10">
+              <Card className="p-6 mb-6 card-hover border-accent bg-accent/5">
                 <h3 className="font-display font-black text-lg text-accent mb-2">
                   Switch / Reset User
                 </h3>
@@ -200,25 +200,25 @@ export function SettingsModal({
             {!confirmMode && (
               <>
                 {/* Profile Fields */}
-                <Card className="p-6 mb-6">
+                <Card className="p-6 mb-6 card-hover">
                   <h3 className="font-display font-black text-sm text-ink tracking-wider uppercase mb-4">
                     Profile
                   </h3>
                   <div className="space-y-4">
-                    <div>
+                    <div className="form-group">
                       <Label>Full Name</Label>
                       <Input
                         placeholder="Enter your full name"
                         value={editing.name}
                         onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                         error={Boolean(errors.name)}
-                        className="error:border-accent"
+                        className="error:border-accent form-input-focus"
                       />
                       {errors.name && (
                         <p className="mt-1 text-xs text-accent font-mono">{errors.name}</p>
                       )}
                     </div>
-                    <div>
+                    <div className="form-group">
                       <Label>Student Type</Label>
                       <div className="mt-2 flex gap-2">
                         {(["school", "college"] as const).map((level) => {
@@ -248,20 +248,20 @@ export function SettingsModal({
                         )}
                       </div>
                     </div>
-                    <div>
+                    <div className="form-group">
                       <Label>Source of Money</Label>
                       <Input
                         placeholder="e.g. Parents, Part-Time"
                         value={editing.sourceOfMoney}
                         onChange={(e) => setEditing({ ...editing, sourceOfMoney: e.target.value })}
                         error={Boolean(errors.sourceOfMoney)}
-                        className="error:border-accent"
+                        className="error:border-accent form-input-focus"
                       />
                       {errors.sourceOfMoney && (
                         <p className="mt-1 text-xs text-accent font-mono">{errors.sourceOfMoney}</p>
                       )}
                     </div>
-                    <div className="flex items-baseline gap-2">
+                    <div className="flex items-baseline gap-2 form-group">
                       <Label>Monthly Budget</Label>
                       <span className="font-mono text-base">₹</span>
                     </div>
@@ -274,7 +274,7 @@ export function SettingsModal({
                           setEditing({ ...editing, monthlyBudget: e.target.value })
                         }
                         error={Boolean(errors.monthlyBudget)}
-                        className="font-mono text-2xl font-medium pl-8 error:border-accent"
+                        className="font-mono text-2xl font-medium pl-8 error:border-accent form-input-focus"
                       />
                       {errors.monthlyBudget && (
                         <p className="mt-1 text-xs text-accent font-mono">{errors.monthlyBudget}</p>
@@ -286,7 +286,7 @@ export function SettingsModal({
                       type="button"
                       variant="default"
                       onClick={saveProfileChanges}
-                      className="w-full font-display"
+                      className="w-full font-display py-2.5"
                     >
                       Save Changes
                       <ArrowRight className="ml-2 h-4 w-4" />
@@ -295,7 +295,7 @@ export function SettingsModal({
                 </Card>
 
                 {/* Categories */}
-                <Card className="p-6 mb-6">
+                <Card className="p-6 mb-6 card-hover">
                   <div className="flex items-baseline justify-between mb-4">
                     <h3 className="font-display font-black text-sm text-ink tracking-wider uppercase">
                       Saved Categories
@@ -328,7 +328,7 @@ export function SettingsModal({
                         value={newCategory}
                         onChange={(e) => setNewCategory(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && addCategory()}
-                        className="flex-1"
+                        className="flex-1 form-input-focus"
                       />
                       <Button
                         type="button"
@@ -344,7 +344,7 @@ export function SettingsModal({
                 </Card>
 
                 {/* Reset Controls */}
-                <Card className="p-6">
+                <Card className="p-6 card-hover">
                   <h3 className="font-display font-black text-sm text-ink tracking-wider uppercase mb-4">
                     Reset Controls
                   </h3>
@@ -353,7 +353,7 @@ export function SettingsModal({
                       type="button"
                       variant="outline"
                       onClick={() => handleConfirm("newMonth")}
-                      className="w-full text-left px-4 py-3 text-sm font-sans text-ink hover:bg-accent hover:text-page"
+                      className="w-full text-left px-4 py-3 text-sm font-sans text-ink border-border-muted hover:bg-accent hover:text-page hover:border-accent"
                     >
                       Start New Month (Clear Expenses)
                     </Button>
@@ -361,7 +361,7 @@ export function SettingsModal({
                       type="button"
                       variant="outline"
                       onClick={() => handleConfirm("resetUser")}
-                      className="w-full text-left px-4 py-3 text-sm font-sans text-ink hover:bg-accent hover:text-page"
+                      className="w-full text-left px-4 py-3 text-sm font-sans text-ink border-border-muted hover:bg-accent hover:text-page hover:border-accent"
                     >
                       Switch / Reset User
                     </Button>

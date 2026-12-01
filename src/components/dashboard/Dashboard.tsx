@@ -15,12 +15,14 @@ import {
   Clock,
   Wallet,
   ChevronRight,
+  ChevronLeft,
 } from "lucide-react"
 
 import type { UserProfile, Expense, Inflow } from "@/types/profile"
 import { saveProfile, clearProfile } from "@/lib/storage"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { AddExpenseDrawer } from "./AddExpenseDrawer"
 import { AddMoneyDrawer } from "./AddMoneyDrawer"
@@ -46,6 +48,8 @@ export function Dashboard({
   const [showAddExpense, setShowAddExpense] = useState(false)
   const [showAddMoney, setShowAddMoney] = useState(false)
   const [addExpenseInitialDate, setAddExpenseInitialDate] = useState<string | null>(null)
+  const [editingDateId, setEditingDateId] = useState<string | null>(null)
+  const [activeDate, setActiveDate] = useState(new Date().toISOString().slice(0, 10))
   const [showSearch, setShowSearch] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -159,6 +163,32 @@ export function Dashboard({
       inflows: newInflows,
     })
   }, [profile, save, inflows])
+
+  const changeEntryDate = useCallback(
+    (id: string, type: "expense" | "inflow", newDate: string) => {
+      if (type === "expense") {
+        const newExpenses = expenses.map((e) =>
+          e.id === id ? { ...e, date: newDate } : e
+        )
+        setExpenses(newExpenses)
+        save({
+          ...profile,
+          expenses: newExpenses,
+        })
+      } else {
+        const newInflows = inflows.map((i) =>
+          i.id === id ? { ...i, date: newDate } : i
+        )
+        setInflows(newInflows)
+        save({
+          ...profile,
+          inflows: newInflows,
+        })
+      }
+      setEditingDateId(null)
+    },
+    [profile, save, expenses, inflows]
+  )
 
   const handleSwitchUser = useCallback(() => {
     if (window.confirm("Switch / Reset User?")) {
@@ -319,7 +349,48 @@ export function Dashboard({
                   <div className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full border-2 border-surface bg-[#fbbf24] flex items-center justify-center text-[0.6rem] font-black text-ink shadow-sm">
                     {getInitials(profile.name)}
                   </div>
+                {/* Active Date Selector */}
+                <div className='flex items-center gap-2 rounded-full border border-[#E3E7E4] bg-[#FDFDFC] px-2 py-1 [data-theme="dark"]:border-[#243029] [data-theme="dark"]:bg-[#172019]'>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      const d = new Date(activeDate)
+                      d.setDate(d.getDate() - 1)
+                      setActiveDate(d.toISOString().slice(0, 10))
+                    }}
+                    className="p-1 text-ink/60 hover:text-accent shrink-0"
+                    aria-label="Previous day"
+                  >
+                    <ChevronLeft className='h-3 w-3 shrink-0 text-ink [data-theme="dark"]:text-[#E7EEE9]' />
+                  </Button>
+                  <span className='text-xs font-display font-medium text-ink whitespace-nowrap shrink-0 [data-theme="dark"]:text-[#E7EEE9]'>
+                    {activeDate}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => {
+                      const d = new Date(activeDate)
+                      d.setDate(d.getDate() + 1)
+                      setActiveDate(d.toISOString().slice(0, 10))
+                    }}
+                    className="p-1 text-ink/60 hover:text-accent shrink-0"
+                    aria-label="Next day"
+                  >
+                    <ChevronRight className='h-3 w-3 shrink-0 text-ink [data-theme="dark"]:text-[#E7EEE9]' />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => setActiveDate(new Date().toISOString().slice(0, 10))}
+                    className="p-1 text-accent shrink-0"
+                    aria-label="Today"
+                  >
+                    Today
+                  </Button>
                 </div>
+              </div>
               </div>
             </div>
           </div>
@@ -584,9 +655,43 @@ export function Dashboard({
                             <p className="font-sans text-sm font-medium text-ink truncate">
                               {isInflow ? activity.source : activity.item}
                             </p>
-                            <p className="text-[0.65rem] text-ink-muted font-sans">
-                              {activity.date} · {isInflow ? "Inflow" : activity.category}
-                            </p>
+                            {editingDateId === activity.id ? (
+                              <div className="flex items-center gap-2">
+                                <Input
+                                  type="date"
+                                  value={activity.date}
+                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                                    changeEntryDate(
+                                      activity.id,
+                                      isInflow ? "inflow" : "expense",
+                                      e.target.value
+                                    )
+                                  }
+                                  className="form-input-fernly font-sans text-sm w-32"
+                                  onBlur={() => setEditingDateId(null)}
+                                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
+                                    if (e.key === "Enter") {
+                                      ;(e.target as HTMLInputElement).blur()
+                                    }
+                                  }}
+                                />
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => setEditingDateId(null)}
+                                  className="p-1 text-ink/40 hover:text-accent"
+                                >
+                                  <X className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <p
+                                className="text-[0.65rem] text-ink-muted font-sans cursor-pointer hover:text-accent"
+                                onClick={() => setEditingDateId(activity.id)}
+                              >
+                                {activity.date} · {isInflow ? "Inflow" : activity.category}
+                              </p>
+                            )}
                           </div>
                         </div>
                         <div className="flex items-center gap-2 text-right">

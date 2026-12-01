@@ -313,13 +313,40 @@ export function AddExpenseDrawer({
 
             {/* Date */}
             <div className="flex flex-col gap-1.5">
-              <Label>Date</Label>
-              <Input
-                type="date"
-                value={form.date}
-                onChange={(e) => setField("date", e.target.value)}
-                className="form-input-fernly font-sans text-sm"
-              />
+              <div className="flex items-baseline gap-1">
+                <Label>Date</Label>
+                <span className="text-[0.65rem] font-mono text-ink-muted">YYYY-MM-DD</span>
+              </div>
+              <div className="relative">
+                <Input
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => setField("date", e.target.value)}
+                  className="form-input-fernly font-sans text-sm"
+                />
+              </div>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setField("date", new Date().toISOString().slice(0, 10))}
+                  className="text-xs px-3 py-2 font-medium border-border bg-surface text-ink hover:bg-accent hover:text-page rounded-full"
+                >
+                  Today
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    const d = new Date()
+                    d.setDate(d.getDate() - 1)
+                    setField("date", d.toISOString().slice(0, 10))
+                  }}
+                  className="text-xs px-3 py-2 font-medium border-border bg-surface text-ink hover:bg-accent hover:text-page rounded-full"
+                >
+                  Yesterday
+                </Button>
+              </div>
             </div>
 
             <div className="mt-8">

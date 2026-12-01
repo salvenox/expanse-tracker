@@ -75,7 +75,10 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg mx-auto px-6 py-12">
+    <form
+      onSubmit={handleSubmit}
+      className="min-h-screen w-full overflow-x-hidden flex items-center justify-center p-4 sm:p-6"
+    >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -92,7 +95,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
         </p>
       </motion.div>
 
-      <Card className="p-8 mb-8 card-fernly-hover">
+      <Card className="w-full max-w-xl mx-auto rounded-[24px] overflow-hidden p-8 card-fernly-hover">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -107,7 +110,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
                 placeholder="Enter your full name"
                 value={form.name}
                 onChange={(e) => setField({ name: e.target.value })}
-                className="pl-10 error:border-accent form-input-fernly"
+                className="w-full min-w-0 pl-10 error:border-accent form-input-fernly"
                 error={Boolean(errors.name)}
               />
             </div>
@@ -125,13 +128,13 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
         >
           <div className="form-group-fernly">
             <Label>Student Level</Label>
-            <div className="mt-1 flex gap-2">
+            <div className="mt-1 flex flex-col sm:flex-row gap-3 w-full">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setField({ studentLevel: "school" })}
                 className={cn(
-                  "flex-1 px-4 py-3 text-sm font-medium rounded-full",
+                  "flex-1 min-w-0 whitespace-nowrap px-4 py-3 text-sm font-medium rounded-full",
                   form.studentLevel === "school"
                     ? "bg-accent text-page border-transparent"
                     : "",
@@ -146,7 +149,7 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
                 variant="outline"
                 onClick={() => setField({ studentLevel: "college" })}
                 className={cn(
-                  "flex-1 px-4 py-3 text-sm font-medium rounded-full",
+                  "flex-1 min-w-0 whitespace-nowrap px-4 py-3 text-sm font-medium rounded-full",
                   form.studentLevel === "college"
                     ? "bg-accent text-page border-transparent"
                     : "",

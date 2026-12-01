@@ -101,7 +101,7 @@ export function SettingsModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="modal-backdrop-fernly"
+          className="modal-backdrop-fernly z-40"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               onClose()
@@ -112,13 +112,13 @@ export function SettingsModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="modal-overlay-fernly"
+            className="modal-overlay-fernly bg-black/35 backdrop-blur-xs z-40"
           />
           <motion.div
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="modal-panel-fernly"
+            className="relative z-50 modal-panel-fernly bg-[#FDFDFC] dark:bg-[#172019] filter-none backdrop-filter-none"
           >
             <div className="flex items-baseline justify-between mb-6">
               <div>

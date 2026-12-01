@@ -118,7 +118,7 @@ export function AddExpenseDrawer({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-ink/50 backdrop-blur-sm"
+          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-xs"
           onClick={() => {
             setOpen(false)
             onClose()
@@ -128,7 +128,7 @@ export function AddExpenseDrawer({
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
-          className="w-full max-w-lg bg-surface rounded-[32px] border border-border shadow-2xl p-6 mb-4"
+          className="relative z-50 w-full max-w-lg bg-[#FDFDFC] dark:bg-[#172019] rounded-[32px] border border-[#E3E7E4] shadow-2xl p-6 mb-4 filter-none backdrop-filter-none"
         >
           <div className="flex items-baseline justify-between mb-6">
             <div>

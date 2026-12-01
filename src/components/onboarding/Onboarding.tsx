@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { motion } from "motion/react"
-import { X, ArrowRight, User, GraduationCap, Building2, CreditCard, ShoppingBag } from "lucide-react"
+import { X, ArrowRight, GraduationCap, Building2, CreditCard, ShoppingBag } from "lucide-react"
 
 import { newProfile, type UserProfile } from "@/types/profile"
 import { SOURCE_OF_MONEY_OPTIONS, CATEGORY_SUGGESTIONS } from "@/types/profile"
@@ -104,16 +104,13 @@ export function Onboarding({ onComplete }: { onComplete: (profile: UserProfile) 
         >
           <div className="form-group-fernly">
             <Label>Full Name</Label>
-            <div className="relative mt-1">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink/40" />
-              <Input
-                placeholder="Enter your full name"
-                value={form.name}
-                onChange={(e) => setField({ name: e.target.value })}
-                className="w-full min-w-0 pl-10 error:border-accent form-input-fernly"
-                error={Boolean(errors.name)}
-              />
-            </div>
+            <Input
+              placeholder="Enter your full name"
+              value={form.name}
+              onChange={(e) => setField({ name: e.target.value })}
+              className="w-full min-w-0 pl-10 error:border-accent form-input-fernly"
+              error={Boolean(errors.name)}
+            />
             {errors.name && (
               <p className="mt-1 text-xs text-accent font-mono">{errors.name}</p>
             )}

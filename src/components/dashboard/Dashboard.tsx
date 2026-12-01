@@ -263,47 +263,58 @@ export function Dashboard({
               </div>
 
               {/* Right: Icon Buttons */}
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
+                {/* Theme */}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={toggleTheme}
-                  className="icon-btn-fernly"
                   aria-label="Toggle theme"
+                  title={theme === "light" ? "Theme: switch to dark" : "Theme: switch to light"}
+                  className='w-10 h-10 flex-none inline-flex items-center justify-center rounded-full border border-[#E3E7E4] bg-[#FDFDFC] text-[#131A15] [data-theme="dark"]:text-[#E7EEE9] shrink-0 px-0 py-0 transition-all duration-200 hover:bg-[#E3E7E4]/50'
                 >
                   {theme === "light" ? (
-                    <Moon className="h-4 w-4 text-ink" />
+                    <Moon className='w-4 h-4 shrink-0 text-[#131A15] [data-theme="dark"]:text-[#E7EEE9]' />
                   ) : (
-                    <Sun className="h-4 w-4 text-accent" />
+                    <Sun className='w-4 h-4 shrink-0 text-[#1D7347] [data-theme="dark"]:text-[#E7EEE9]' />
                   )}
                 </Button>
+
+                {/* CSV Export */}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={exportCSV}
-                  className="icon-btn-fernly"
                   aria-label="Export CSV"
+                  title="CSV"
+                  className='w-10 h-10 flex-none inline-flex items-center justify-center rounded-full border border-[#E3E7E4] bg-[#FDFDFC] text-[#131A15] [data-theme="dark"]:text-[#E7EEE9] shrink-0 px-0 py-0 transition-all duration-200 hover:bg-[#E3E7E4]/50'
                 >
-                  <Download className="h-4 w-4" />
+                  <Download className='w-4 h-4 shrink-0 text-[#131A15] [data-theme="dark"]:text-[#E7EEE9]' />
                 </Button>
+
+                {/* Switch User */}
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleSwitchUser}
-                  className="icon-btn-fernly border-accent text-accent hover:bg-accent hover:text-page"
                   aria-label="Switch user"
+                  title="Switch"
+                  className='w-10 h-10 flex-none inline-flex items-center justify-center rounded-full border border-[#1D7347] bg-[#FDFDFC] text-[#1D7347] [data-theme="dark"]:text-[#E7EEE9] shrink-0 px-0 py-0 transition-all duration-200 hover:bg-[#E3E7E4]/50'
                 >
-                  <RotateCcw className="h-4 w-4" />
+                  <RotateCcw className='w-4 h-4 shrink-0 text-[#1D7347] [data-theme="dark"]:text-[#E7EEE9]' />
                 </Button>
+
+                {/* Settings */}
                 <div className="relative">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => setSettingsOpen(true)}
-                    className="icon-btn-fernly"
                     aria-label="Settings"
+                    title="Settings"
+                    className='w-10 h-10 flex-none inline-flex items-center justify-center rounded-full border border-[#E3E7E4] bg-[#FDFDFC] text-[#131A15] [data-theme="dark"]:text-[#E7EEE9] shrink-0 px-0 py-0 transition-all duration-200 hover:bg-[#E3E7E4]/50'
                   >
-                    <Settings className="h-4 w-4" />
+                    <Settings className='w-4 h-4 shrink-0 text-[#131A15] [data-theme="dark"]:text-[#E7EEE9]' />
                   </Button>
                   <div className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full border-2 border-surface bg-[#fbbf24] flex items-center justify-center text-[0.6rem] font-black text-ink shadow-sm">
                     {getInitials(profile.name)}

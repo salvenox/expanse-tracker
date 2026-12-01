@@ -1,16 +1,33 @@
 import { useState, useMemo, useCallback, useEffect } from "react"
 import { motion } from "motion/react"
-import { Trash2, Plus, ArrowRight, User, Calendar, List, Download, Settings, RotateCcw } from "lucide-react"
+import {
+  Trash2,
+  Plus,
+  X,
+  Calendar,
+  List,
+  Download,
+  Settings,
+  RotateCcw,
+  Sun,
+  Moon,
+  BarChart3,
+  Clock,
+  Wallet,
+  ChevronRight,
+} from "lucide-react"
 
 import type { UserProfile, Expense, Inflow } from "@/types/profile"
 import { saveProfile, clearProfile } from "@/lib/storage"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { AddExpenseDrawer } from "./AddExpenseDrawer"
+import { AddMoneyDrawer } from "./AddMoneyDrawer"
 import { CalendarView } from "./CalendarView"
 import { SettingsModal } from "./SettingsModal"
+
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 export function Dashboard({
   profile,
@@ -22,39 +39,27 @@ export function Dashboard({
   onReset: () => void
 }) {
   const [expenses, setExpenses] = useState<Expense[]>(profile.expenses)
-  const [categories, setCategories] = useState<string[]>(profile.spendingCategories || [])
   const [inflows, setInflows] = useState<Inflow[]>(profile.inflows || [])
   const [activeView, setActiveView] = useState<"ledger" | "calendar">("ledger")
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [showNewCategoryInput, setShowNewCategoryInput] = useState(false)
-  const [showInflowForm, setShowInflowForm] = useState(false)
-  const [addError, setAddError] = useState("")
-
-  // Form state
-  const [form, setForm] = useState({
-    category: "",
-    item: "",
-    quantity: 1,
-    unitPrice: 0,
-    total: 0,
-    date: new Date().toISOString().slice(0, 10),
-    entryMode: "unit" as "unit" | "direct",
-  })
-  const [newCategory, setNewCategory] = useState("")
-
-  // Inflow form state
-  const [inflowForm, setInflowForm] = useState({
-    source: "",
-    amount: 0,
-    date: new Date().toISOString().slice(0, 10),
-  })
+  const [theme, setTheme] = useState("light")
+  const [showSearch, setShowSearch] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
 
   // Sync local state when profile prop changes
   useEffect(() => {
     setExpenses(profile.expenses || [])
-    setCategories(profile.spendingCategories || [])
     setInflows(profile.inflows || [])
   }, [profile])
+
+  // Theme toggle
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "light" ? "dark" : "light"))
+  }
 
   const totalSpent = useMemo(
     () => expenses.reduce((sum, e) => sum + e.total, 0),
@@ -70,6 +75,8 @@ export function Dashboard({
     remainingBalance < 0 ||
     (totalAvailableFunds > 0 &&
       remainingBalance < totalAvailableFunds * 0.2)
+  const budgetUsedPercent =
+    totalAvailableFunds > 0 ? (totalSpent / totalAvailableFunds) * 100 : 0
 
   // Wise Pace / Safe Daily Spend
   const daysInMonth = useMemo(() => {
@@ -84,6 +91,41 @@ export function Dashboard({
   }, [daysInMonth])
   const safeDailySpend = remainingBalance / daysRemaining
 
+  // Weekly data for bar chart
+  const weeklySpending = useMemo(() => {
+    const now = new Date()
+    const todayIndex = now.getDay() // 0 = Sun
+    const data = DAYS.map((_, i) => {
+      const dayOffset = i - todayIndex
+      const d = new Date()
+      d.setDate(now.getDate() + dayOffset)
+      const dateStr = d.toISOString().slice(0, 10)
+      const dayTotal = expenses.reduce(
+        (sum, e) => (e.date === dateStr ? sum + e.total : sum),
+        0
+      )
+      return { day: DAYS[i], total: dayTotal }
+    })
+    return data
+  }, [expenses])
+
+  const maxWeeklySpend = Math.max(...weeklySpending.map((d) => d.total), 1)
+
+  // Recent activity (combined expenses + inflows)
+  const recentActivity = useMemo(() => {
+    const combined = [
+      ...expenses.map((e) => ({
+        ...e,
+        type: "expense" as const,
+      })),
+      ...inflows.map((i) => ({
+        ...i,
+        type: "inflow" as const,
+      })),
+    ]
+    return combined.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
+  }, [expenses, inflows])
+
   const sortedExpenses = useMemo(
     () => [...expenses].sort((a, b) => b.date.localeCompare(a.date)),
     [expenses]
@@ -97,82 +139,6 @@ export function Dashboard({
     [setProfile]
   )
 
-  const setField = useCallback((key: string, value: unknown) => {
-    setForm((prev) => ({ ...prev, [key]: value }))
-  }, [])
-
-  const addCategory = useCallback(() => {
-    const trimmed = newCategory.trim()
-    if (!trimmed || categories.includes(trimmed)) return
-    const updatedCategories = [...categories, trimmed]
-    setCategories(updatedCategories)
-    setNewCategory("")
-    setShowNewCategoryInput(false)
-    setField("category", trimmed)
-    save({
-      ...profile,
-      spendingCategories: updatedCategories,
-    })
-  }, [newCategory, categories, profile, save, setField])
-
-  const addExpense = useCallback(() => {
-    setAddError("")
-
-    const category = form.category.trim()
-    const item = form.item.trim()
-    const quantity = Math.max(1, Number(form.quantity) || 1)
-    const unitPrice = Number(form.unitPrice) || 0
-    const total =
-      form.entryMode === "direct"
-        ? Number(form.total) || 0
-        : unitPrice * quantity
-
-    if (!category) {
-      setAddError("Please select a category")
-      return
-    }
-    if (!item) {
-      setAddError("Please enter what you spent on")
-      return
-    }
-    if (total <= 0) {
-      setAddError("Total amount must be greater than 0")
-      return
-    }
-
-    const expense: Expense = {
-      id: crypto.randomUUID?.() ?? `exp_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-      date: form.date || new Date().toISOString().slice(0, 10),
-      item,
-      category,
-      quantity,
-      unitPrice,
-      total,
-      createdAt: new Date().toISOString(),
-    }
-
-    setExpenses((prev) => [expense, ...prev])
-
-    try {
-      save({
-        ...profile,
-        expenses: [expense, ...(profile.expenses || [])],
-      })
-    } catch {
-      setAddError("Unable to save. Storage may be full.")
-      return
-    }
-
-    // Reset only item and amount; keep quantity at 1 and date intact for rapid multi-entry
-    setForm((prev) => ({
-      ...prev,
-      item: "",
-      unitPrice: 0,
-      total: 0,
-    }))
-    setShowNewCategoryInput(false)
-  }, [form, profile, save])
-
   const deleteExpense = useCallback((id: string) => {
     const newExpenses = expenses.filter((e) => e.id !== id)
     setExpenses(newExpenses)
@@ -182,51 +148,6 @@ export function Dashboard({
     })
   }, [profile, save, expenses])
 
-  const addInflow = useCallback(() => {
-    setAddError("")
-
-    const source = inflowForm.source.trim()
-    const amount = Number(inflowForm.amount) || 0
-    const date = inflowForm.date || new Date().toISOString().slice(0, 10)
-
-    if (!source) {
-      setAddError("Please enter a source (e.g. Gift, Freelance)")
-      return
-    }
-    if (amount <= 0) {
-      setAddError("Amount must be greater than 0")
-      return
-    }
-
-    const inflow: Inflow = {
-      id: crypto.randomUUID?.() ?? `inf_${Date.now()}_${Math.random().toString(36).slice(2)}`,
-      date,
-      source,
-      amount,
-      createdAt: new Date().toISOString(),
-    }
-
-    setInflows((prev) => [inflow, ...prev])
-
-    try {
-      save({
-        ...profile,
-        inflows: [inflow, ...(profile.inflows || [])],
-      })
-    } catch {
-      setAddError("Unable to save. Storage may be full.")
-      return
-    }
-
-    // Reset only source and amount; keep date intact for rapid multi-entry
-    setInflowForm((prev) => ({
-      ...prev,
-      source: "",
-      amount: 0,
-    }))
-    setShowInflowForm(false)
-  }, [inflowForm, profile, save])
-
   const deleteInflow = useCallback((id: string) => {
     const newInflows = inflows.filter((i) => i.id !== id)
     setInflows(newInflows)
@@ -235,42 +156,6 @@ export function Dashboard({
       inflows: newInflows,
     })
   }, [profile, save, inflows])
-
-  const handleUnitPriceChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const val = Number(e.target.value) || 0
-      setField("unitPrice", val)
-      if (form.entryMode === "unit") {
-        setField("total", val * form.quantity)
-      }
-    },
-    [form.entryMode, form.quantity, setField]
-  )
-
-  const handleQuantityChange = useCallback(
-    (delta: number) => {
-      const next = Math.max(1, form.quantity + delta)
-      setField("quantity", next)
-      if (form.entryMode === "unit") {
-        setField("total", form.unitPrice * next)
-      }
-    },
-    [form.quantity, form.unitPrice, form.entryMode, setField]
-  )
-
-  const handleTotalChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setField("total", Number(e.target.value) || 0)
-    },
-    [setField]
-  )
-
-  const toggleEntryMode = useCallback(() => {
-    setField("entryMode", form.entryMode === "unit" ? "direct" : "unit")
-    if (form.entryMode === "unit") {
-      setField("total", form.unitPrice * form.quantity)
-    }
-  }, [form.entryMode, form.unitPrice, form.quantity, setField])
 
   const handleSwitchUser = useCallback(() => {
     if (window.confirm("Switch / Reset User?")) {
@@ -305,596 +190,540 @@ export function Dashboard({
     document.body.removeChild(link)
   }, [profile])
 
-  const onLogExpenseForDate = useCallback(
-    (date: string) => {
-      setActiveView("ledger")
-      setField("date", date)
-    },
-    [setField]
-  )
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
+  }
+
+  const getCategoryColor = (category: string) => {
+    const colors = [
+      "bg-blue-100 text-blue-700 border-blue-200",
+      "bg-teal-100 text-teal-700 border-teal-200",
+      "bg-orange-100 text-orange-700 border-orange-200",
+      "bg-purple-100 text-purple-700 border-purple-200",
+      "bg-rose-100 text-rose-700 border-rose-200",
+      "bg-amber-100 text-amber-700 border-amber-200",
+      "bg-indigo-100 text-indigo-700 border-indigo-200",
+      "bg-cyan-100 text-cyan-700 border-cyan-200",
+    ]
+    let hash = 0
+    for (let i = 0; i < category.length; i++) {
+      hash = category.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    return colors[Math.abs(hash) % colors.length]
+  }
 
   return (
-    <div className="bg-page text-ink min-h-screen">
-      {/* Top Navigation */}
+    <div className="bg-page text-ink min-h-screen selection:bg-accent/30">
+      {/* Top Navigation Bar */}
       <motion.nav
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="sticky top-0 z-40 border-b border-border-muted bg-page/90 backdrop-blur-md"
+        className="sticky top-4 z-40 mb-6"
       >
-        <div className="mx-auto max-w-2xl px-6 py-4">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <span className="font-display font-black text-xl md:text-2xl tracking-tighter text-ink">
-                {profile.name}
-              </span>
-              <span className="text-xs font-display font-semibold text-ink/40 tracking-tighter uppercase">· Ledger</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1.5 text-[0.65rem] font-display font-semibold text-ink/60">
-                <User className="h-3 w-3" />
-                {profile.studentLevel === "school" ? "School" : "College"} Student
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-sm border border-border-muted px-3 py-1.5 text-[0.65rem] font-display font-semibold text-ink/60">
-                {profile.sourceOfMoney}
-              </span>
-              <Button
-                variant="outline"
-                onClick={() => setSettingsOpen(true)}
-                className="text-xs px-3 py-1.5 font-display border-border-muted hover:border-accent hover:text-accent"
-              >
-                <Settings className="ml-1.5 h-3 w-3" /> Settings
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleSwitchUser}
-                className="text-xs px-3 py-1.5 font-display border-accent text-accent hover:bg-accent hover:text-page"
-              >
-                <RotateCcw className="ml-1.5 h-3 w-3" /> Switch User
-              </Button>
+        <div className="mx-auto max-w-2xl px-6">
+          <div className="rounded-[22px] border border-border bg-surface/95 backdrop-blur-md shadow-fernly p-1">
+            <div className="flex items-center justify-between px-4 py-3">
+              {/* Left: Logo + Search */}
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-page font-display font-bold text-sm shadow-sm">
+                  <Plus className="h-4 w-4" />
+                </div>
+                <div className="flex-1 max-w-xs">
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder="Search expenses & inflows…"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full rounded-full bg-surface-muted border border-border px-4 py-1.5 text-[0.75rem] font-sans text-ink placeholder:text-ink/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    />
+                    {showSearch && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          setSearchQuery("")
+                          setShowSearch(false)
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-ink/40 hover:text-accent"
+                      >
+                        <X className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Right: Icon Buttons */}
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={toggleTheme}
+                  className="icon-btn-fernly"
+                  aria-label="Toggle theme"
+                >
+                  {theme === "light" ? (
+                    <Moon className="h-4 w-4 text-ink" />
+                  ) : (
+                    <Sun className="h-4 w-4 text-accent" />
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={exportCSV}
+                  className="icon-btn-fernly"
+                  aria-label="Export CSV"
+                >
+                  <Download className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSwitchUser}
+                  className="icon-btn-fernly border-accent text-accent hover:bg-accent hover:text-page"
+                  aria-label="Switch user"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                </Button>
+                <div className="relative">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setSettingsOpen(true)}
+                    className="icon-btn-fernly"
+                    aria-label="Settings"
+                  >
+                    <Settings className="h-4 w-4" />
+                  </Button>
+                  <div className="absolute -right-1 -bottom-1 w-5 h-5 rounded-full border-2 border-surface bg-[#fbbf24] flex items-center justify-center text-[0.6rem] font-black text-ink shadow-sm">
+                    {getInitials(profile.name)}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </motion.nav>
 
-      <main className="mx-auto max-w-2xl px-6 py-10">
-        {/* View Switcher */}
-        <div className="flex items-center gap-2 mb-8">
-          <Button
-            type="button"
-            variant={activeView === "ledger" ? "accent" : "outline"}
-            onClick={() => setActiveView("ledger")}
-            className={cn(
-              "pill-tab flex-1 px-4 py-2.5",
-              activeView === "ledger" ? "pill-tab-active" : "pill-tab-inactive"
-            )}
-          >
-            <List className="mr-2 h-3 w-3" /> Daily Ledger
-          </Button>
-          <Button
-            type="button"
-            variant={activeView === "calendar" ? "accent" : "outline"}
-            onClick={() => setActiveView("calendar")}
-            className={cn(
-              "pill-tab flex-1 px-4 py-2.5",
-              activeView === "calendar" ? "pill-tab-active" : "pill-tab-inactive"
-            )}
-          >
-            <Calendar className="mr-2 h-3 w-3" /> Calendar & Insights
-          </Button>
+      <main className="mx-auto max-w-2xl px-6 py-4 mb-24">
+        {/* Page Title Row & Dual Pill CTAs */}
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-8">
+          <div className="flex-1">
+            <h1 className="font-display font-black text-[34px] md:text-[40px] tracking-[-0.035em] text-ink mb-1.5 leading-tight">
+              Dashboard
+            </h1>
+            <p className="text-sm text-ink-muted font-sans leading-relaxed">
+              Track your pocket money, extra inflows, and daily spend in one calm place.
+            </p>
+          </div>
+          <div className="flex flex-col md:flex-row gap-3 w-full md:w-auto">
+            <Button
+              type="button"
+              variant="accent"
+              onClick={() => {}}
+              className="w-full md:w-auto rounded-full bg-gradient-to-b from-[#1d7347] to-[#0d3521] text-page font-display font-semibold text-sm px-6 py-2.5 shadow-sm hover:shadow-md"
+            >
+              <Plus className="h-4 w-4 mr-2" /> Add Expense
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {}}
+              className="w-full md:w-auto rounded-full border-2 border-[0D3521] bg-surface text-ink font-display font-semibold text-sm px-6 py-2.5 hover:bg-[0D3521] hover:text-page transition-all"
+            >
+              <Plus className="h-4 w-4 mr-2" /> Add Money
+            </Button>
+          </div>
         </div>
 
-        {/* Metric Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-10">
-          <Card className="p-6 metric-primary">
-            <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
-              Total Available Funds
-            </p>
-            <div className="flex items-baseline gap-1 mt-2">
-              <span className="font-mono text-2xl font-medium text-ink">₹</span>
-              <span className="font-mono text-3xl font-black text-ink">
-                {totalAvailableFunds}
-              </span>
-            </div>
-            <p className="text-[0.65rem] font-sans text-ink/50 mt-2">
-              Fixed: ₹{profile.monthlyBudget} · Extra: ₹{totalExtraIncome}
-            </p>
-          </Card>
-          <Card className="p-6 metric-success">
-            <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
-              Total Spent
-            </p>
-            <div className="flex items-baseline gap-1 mt-2">
-              <span className="font-mono text-2xl font-medium text-ink">₹</span>
-              <span className="font-mono text-3xl font-black text-ink">
-                {totalSpent}
-              </span>
-            </div>
-          </Card>
-          <Card
-            className={cn(
-              "p-6",
-              isLowBalance ? "metric-warning" : "metric-primary"
-            )}
-          >
-            <div className="flex items-baseline gap-1 mb-1">
-              <span className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
+        {/* Row 1 — 4 Bento KPI Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          {/* Card 1: Hero Deep Forest - Remaining Balance */}
+          <Card className="p-5 kpi-card-hero relative overflow-hidden">
+            <div className="flex justify-between items-start mb-3">
+              <span className="text-xs font-display font-medium text-page/80 tracking-wider uppercase">
                 Remaining Balance
               </span>
-              {isLowBalance && (
-                <span className="ml-2 badge badge-low-balance">
-                  Low Balance
-                </span>
-              )}
+              <div className="w-9 h-9 rounded-full bg-page/10 flex items-center justify-center backdrop-blur-sm">
+                <ChevronRight className="h-5 w-5 text-page" />
+              </div>
             </div>
-            <div className="flex items-baseline gap-1 mt-1">
-              <span className="font-mono text-2xl font-medium text-ink">₹</span>
-              <span className="font-mono text-3xl font-black text-ink">
-                {remainingBalance}
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="font-mono text-3xl font-black text-page tabular-nums">
+                ₹{remainingBalance.toFixed(0)}
               </span>
             </div>
-            <div className="mt-3">
-              <div className="flex items-baseline gap-1">
-                <span className="font-mono text-xs text-ink/50">Safe Daily Spend:</span>
-                <span className="font-mono text-sm font-medium text-accent">
-                  ₹{safeDailySpend.toFixed(0)}
-                </span>
-                <span className="text-[0.65rem] font-sans text-ink/40 ml-1">
-                  /day ({daysRemaining} days left)
-                </span>
+            <span className={`trend-badge-fernly ${
+              isLowBalance
+                ? "border-page bg-page/20 text-page"
+                : "border-page/20 bg-page/10 text-page"
+            }`}>
+              {isLowBalance
+                ? "Low Balance"
+                : `${Math.max(0, 100 - budgetUsedPercent).toFixed(0)}% left`}
+            </span>
+          </Card>
+
+          {/* Card 2: Total Available */}
+          <Card className="p-5 kpi-card-fernly">
+            <div className="flex justify-between items-start mb-3">
+              <span className="text-xs font-display font-medium text-ink-muted tracking-wider uppercase">
+                Total Available
+              </span>
+              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center">
+                <Wallet className="h-5 w-5 text-ink/40" />
               </div>
             </div>
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="font-mono text-3xl font-black text-ink tabular-nums">
+                ₹{totalAvailableFunds.toFixed(0)}
+              </span>
+            </div>
+            <span className={`trend-badge-fernly border-border bg-transparent text-ink-muted`}>
+              Budget + ₹{totalExtraIncome.toFixed(0)} extra
+            </span>
           </Card>
-          <Card className="p-6 metric-primary">
-            <p className="text-xs font-display font-semibold text-ink/50 tracking-wider uppercase">
-              Source Breakdown
-            </p>
-            <div className="space-y-2 mt-2">
-              <div className="flex justify-between items-baseline">
-                <span className="font-sans text-sm text-ink/70">Fixed Budget</span>
-                <span className="font-mono text-sm font-medium text-ink">₹{profile.monthlyBudget}</span>
+
+          {/* Card 3: Total Spent */}
+          <Card className="p-5 kpi-card-fernly">
+            <div className="flex justify-between items-start mb-3">
+              <span className="text-xs font-display font-medium text-ink-muted tracking-wider uppercase">
+                Total Spent
+              </span>
+              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center">
+                <BarChart3 className="h-5 w-5 text-ink/40" />
               </div>
-              <div className="flex justify-between items-baseline">
-                <span className="font-sans text-sm text-ink/70">Extra Money</span>
-                <span className="font-mono text-sm font-medium text-accent">₹{totalExtraIncome}</span>
+            </div>
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="font-mono text-3xl font-black text-ink tabular-nums">
+                ₹{totalSpent.toFixed(0)}
+              </span>
+            </div>
+            <span className={`trend-badge-fernly border-border bg-transparent text-ink-muted`}>
+              {sortedExpenses.length} expenses logged
+            </span>
+          </Card>
+
+          {/* Card 4: Safe Daily Pace */}
+          <Card className="p-5 kpi-card-fernly">
+            <div className="flex justify-between items-start mb-3">
+              <span className="text-xs font-display font-medium text-ink-muted tracking-wider uppercase">
+                Safe Daily Pace
+              </span>
+              <div className="w-9 h-9 rounded-full bg-surface-muted flex items-center justify-center">
+                <Clock className="h-5 w-5 text-ink/40" />
               </div>
-              <div className="flex justify-between items-baseline pt-2 border-t border-border-muted">
-                <span className="font-sans text-xs font-semibold text-ink/50 uppercase tracking-wider">Available</span>
-                <span className="font-mono text-sm font-bold text-ink">₹{totalAvailableFunds}</span>
+            </div>
+            <div className="flex items-baseline gap-1 mb-1">
+              <span className="font-mono text-3xl font-black text-ink tabular-nums">
+                ₹{safeDailySpend.toFixed(0)}
+              </span>
+            </div>
+            <span className={`trend-badge-fernly border-border bg-transparent text-ink-muted`}>
+              {daysRemaining} days left
+            </span>
+          </Card>
+        </div>
+
+        {/* Row 2 — Weekly Analytics, Category Breakdown & Reminders */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+          {/* Spending Analytics Card (7-column pill bar chart) */}
+          <Card
+            className="p-5 card-fernly-hover lg:col-span-7"
+            lg:col-span="7"
+          >
+            <div className="section-header-fernly mb-5">
+              <h2 className="section-title-fernly">Spending Analytics</h2>
+              <span className="font-mono text-sm text-ink-muted">
+                Last 7 days
+              </span>
+            </div>
+            <div className="flex items-end justify-between h-32 gap-2">
+              {weeklySpending.map((day) => {
+                const height = Math.max((day.total / maxWeeklySpend) * 100, 4)
+                const isHigh = day.total > maxWeeklySpend * 0.6
+                const isToday = day.day === DAYS[new Date().getDay()]
+                const barColor = isHigh
+                  ? isToday
+                    ? "bg-[#0d3521]"
+                    : "bg-[#1d7347]"
+                  : "bg-[#79a98e]"
+                const hatch = !isHigh
+                  ? "repeating-linear-gradient(-45deg, #8d9a92 0 2.4px, transparent 2.4px 8px)"
+                  : "none"
+                return (
+                  <div
+                    key={day.day}
+                    className={cn(
+                      "flex-1 flex flex-col items-center gap-2 bar-pill-fernly relative group cursor-pointer",
+                      barColor,
+                      hatch ? `bg-[${hatch}]` : "",
+                      isToday && "ring-2 ring-accent/30"
+                    )}
+                    style={{ height: `${height}%` }}
+                  >
+                    <div
+                      className={cn(
+                        "tooltip-pill-fernly",
+                        isHigh && day.total > 0 ? "opacity-100" : "opacity-0"
+                      )}
+                    >
+                      ₹{day.total}
+                    </div>
+                    <span className="text-[0.6rem] font-display font-medium text-ink-muted">
+                      {day.day}
+                    </span>
+                  </div>
+                )}
+              )}
+            </div>
+          </Card>
+
+          {/* Smart Budget Reminder Card */}
+          <Card className="p-5 card-fernly-hover lg:col-span-5">
+            <div className="section-header-fernly mb-4">
+              <h2 className="section-title-fernly text-lg">Smart Budget Reminder</h2>
+            </div>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+                  <Clock className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-display font-medium text-ink">
+                    {isLowBalance
+                      ? "Your balance is running low this month."
+                      : "You're on track with your monthly budget."}
+                  </p>
+                  <p className="text-sm text-ink-muted">
+                    Remaining: ₹{remainingBalance.toFixed(0)} of ₹{totalAvailableFunds.toFixed(0)}
+                  </p>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="accent"
+                onClick={() => setActiveView("calendar")}
+                className="w-full font-display py-2.5 rounded-full"
+              >
+                View Monthly Calendar
+                <ChevronRight className="ml-2 h-3 w-3" />
+              </Button>
+            </div>
+          </Card>
+        </div>
+
+        {/* Row 3 — Recent Activity, Gauge & Swirl Card */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Recent Activity Ledger Card */}
+          <Card className="p-0 card-fernly-hover lg:col-span-6">
+            <div className="p-5">
+              <div className="flex items-baseline justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display font-black text-lg text-ink tracking-tight">
+                    Recent Activity
+                  </h2>
+                  <Button
+                    type="button"
+                    variant="outline"
+              onClick={() => {}}
+                    className="px-2.5 py-1 text-xs font-display border-border bg-surface text-ink hover:bg-accent hover:text-page"
+                  >
+                    <Plus className="h-3 w-3 mr-1" /> Add
+                  </Button>
+                </div>
+              </div>
+
+              {recentActivity.length === 0 ? (
+                <div className="empty-state-fernly">
+                  <p className="text-ink-muted font-sans">No activity yet.</p>
+                  <p className="text-[0.65rem] font-sans text-ink/40 mt-1">
+                    Start logging your first expense or income.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {recentActivity.map((activity) => {
+                    const isInflow = activity.type === "inflow"
+                    const colorClass = isInflow
+                      ? "status-pill-positive"
+                      : "status-pill-negative"
+                    const hash = isInflow ? activity.source : activity.item || "X"
+                    const avatarColor = getCategoryColor(hash)
+                    return (
+                      <div
+                        key={activity.id}
+                        className="table-row-fernly p-3"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={cn("avatar-fernly", avatarColor)}>
+                            {hash.slice(0, 2).toUpperCase()}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-sans text-sm font-medium text-ink truncate">
+                              {isInflow ? activity.source : activity.item}
+                            </p>
+                            <p className="text-[0.65rem] text-ink-muted font-sans">
+                              {activity.date} · {isInflow ? "Inflow" : activity.category}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 text-right">
+                          <span className={`tabular-nums font-mono text-sm font-medium ${
+                            isInflow ? "text-accent" : "text-accent"
+                          }`}>
+                            {isInflow ? "+₹" : "-₹"}{isInflow ? activity.amount : activity.total}
+                          </span>
+                          <span className={colorClass}>
+                            {isInflow ? "Extra Money" : "Spent"}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            onClick={
+                              isInflow
+                                ? () => deleteInflow(activity.id)
+                                : () => deleteExpense(activity.id)
+                            }
+                            className="p-1 text-ink/30 hover:text-accent"
+                            aria-label="Delete"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </Card>
+
+          {/* Budget Utilization Gauge Card */}
+          <Card className="p-5 card-fernly-hover lg:col-span-3">
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-display font-black text-lg text-ink tracking-tight">
+                Budget Used
+              </h2>
+              <span className="font-mono text-lg font-bold text-accent tabular-nums">
+                {budgetUsedPercent.toFixed(0)}%
+              </span>
+            </div>
+            <div className="flex items-center justify-center h-32">
+              <svg
+                width="140"
+                height="140"
+                viewBox="0 0 140 140"
+                className="rotate-90"
+              >
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="58"
+                  stroke="rgb(227 231 228 / 0.2)"
+                  strokeWidth="12"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="58"
+                  stroke="url(#forest-gradient)"
+                  strokeWidth="12"
+                  fill="none"
+                  strokeLinecap="round"
+                  strokeDasharray={`${Math.min(budgetUsedPercent, 100) * 3.64} 364`}
+                  className="transition-all duration-500"
+                />
+                <defs>
+                  <linearGradient id="forest-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#165937" />
+                    <stop offset="100%" stopColor="#0d3521" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="flex justify-between mt-2">
+              <span className="text-[0.65rem] font-sans text-ink-muted">Spent</span>
+              <span className="text-[0.65rem] font-sans text-ink-muted">Remaining</span>
+            </div>
+            <div className="flex justify-between mt-1">
+              <span className="text-xs font-mono text-ink/60">-₹{totalSpent.toFixed(0)}</span>
+              <span className="text-xs font-mono text-ink/60">+₹{remainingBalance.toFixed(0)}</span>
+            </div>
+          </Card>
+
+          {/* Extra Money & Savings Swirl Card */}
+          <Card className="p-5 card-fernly-hover lg:col-span-3 swirl-pattern relative overflow-hidden">
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-display font-black text-lg text-ink tracking-tight">
+                Extra Inflows
+              </h2>
+              <span className="font-mono text-lg font-bold text-accent tabular-nums">
+                +₹{totalExtraIncome.toFixed(0)}
+              </span>
+            </div>
+            <div className="flex justify-between items-end">
+              <div>
+                <p className="text-xs text-ink-muted">
+                  Total extra money added this month
+                </p>
+                <p className="text-sm font-sans text-ink">
+                  {inflows.length} inflow{inflows.length !== 1 ? "s" : ""} logged
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-8 h-8 rounded-full p-0 text-ink hover:text-accent hover:bg-surface/50"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-8 h-8 rounded-full p-0 text-accent border-accent hover:bg-accent hover:text-page"
+                  onClick={() => {}}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
               </div>
             </div>
           </Card>
         </div>
 
         {/* View Content */}
-        {activeView === "ledger" ? (
-          <>
-            {/* Expense Log Form */}
-            <Card className="p-8 mb-10 card-hover">
-              <form onSubmit={(e) => { e.preventDefault(); addExpense() }} className="space-y-6">
-                <div className="section-header">
-                  <h2 className="section-title">Log Daily Expense</h2>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setShowInflowForm((prev) => !prev)}
-                      className="px-4 py-2 text-xs font-display tracking-tight border-accent text-accent"
-                    >
-                      <Plus className="mr-1.5 h-3 w-3" /> Add Money
-                    </Button>
-                    {sortedExpenses.length > 0 || inflows.length > 0 && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={exportCSV}
-                        className="px-4 py-2 text-xs font-display tracking-tight border-border-muted hover:border-accent hover:text-accent"
-                      >
-                        <Download className="mr-2 h-3 w-3" /> Export CSV
-                      </Button>
-                    )}
-                  </div>
-                </div>
-
-                {addError && (
-                  <div className="rounded-lg border border-accent bg-accent/10 p-3 text-accent text-sm font-mono">
-                    {addError}
-                  </div>
-                )}
-
-                {showInflowForm && (
-                  <div className="rounded-xl border border-border-muted bg-surface p-5">
-                    <h3 className="font-display font-black text-sm text-ink tracking-wider uppercase mb-3">
-                      + Add Money
-                    </h3>
-                    <div
-                      onSubmit={(e) => e.preventDefault()}
-                      className="grid grid-cols-1 md:grid-cols-3 gap-4"
-                    >
-                      <div className="form-group">
-                        <Label>Source / Note</Label>
-                        <Input
-                          placeholder="e.g. Gift, Freelance, Refund"
-                          value={inflowForm.source}
-                          onChange={(e) =>
-                            setInflowForm({ ...inflowForm, source: e.target.value })
-                          }
-                          className="error:border-accent form-input-focus"
-                          error={Boolean(!inflowForm.source.trim() && inflowForm.source.length > 0)}
-                        />
-                      </div>
-                      <div className="form-group">
-                        <Label>Amount (₹)</Label>
-                        <div className="relative">
-                          <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-ink/60">
-                            ₹
-                          </span>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            value={String(inflowForm.amount)}
-                            onChange={(e) =>
-                              setInflowForm({ ...inflowForm, amount: Number(e.target.value) || 0 })
-                            }
-                            className="font-mono text-lg font-medium pl-8 error:border-accent form-input-focus"
-                            error={Boolean(Number(inflowForm.amount) <= 0)}
-                          />
-                        </div>
-                      </div>
-                      <div className="form-group">
-                        <Label>Date</Label>
-                        <Input
-                          type="date"
-                          value={inflowForm.date}
-                          onChange={(e) =>
-                            setInflowForm({ ...inflowForm, date: e.target.value })
-                          }
-                          className="font-sans text-sm form-input-focus"
-                        />
-                      </div>
-                      <div className="flex items-end">
-                        <Button
-                          type="button"
-                          variant="accent"
-                          onClick={addInflow}
-                          className="font-display"
-                        >
-                          Add Money →
-                          <ArrowRight className="ml-2 h-4 w-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          onClick={() => setShowInflowForm(false)}
-                          className="ml-3 font-display text-ink/60 hover:text-accent"
-                        >
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  {/* Category Selector */}
-                  <div className="form-group">
-                    <Label>Category</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {categories.map((cat) => (
-                        <Button
-                          key={cat}
-                          type="button"
-                          variant="outline"
-                          onClick={() => setField("category", cat)}
-                          className={cn(
-                            "text-xs px-3 py-2 font-medium",
-                            form.category === cat
-                              ? "bg-accent text-page border-transparent"
-                              : "border-border-muted bg-surface text-ink hover:bg-accent hover:text-page"
-                          )}
-                        >
-                          {cat}
-                        </Button>
-                      ))}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setShowNewCategoryInput(true)}
-                        className="text-xs px-3 py-2 font-medium"
-                      >
-                        <Plus className="h-3 w-3 mr-1" /> New Category
-                      </Button>
-                    </div>
-                    {showNewCategoryInput && (
-                      <div className="mt-2 flex items-end gap-2">
-                        <Input
-                          placeholder="New category name"
-                          value={newCategory}
-                          onChange={(e) => setNewCategory(e.target.value)}
-                          className="flex-1 form-input-focus"
-                          onKeyDown={(e) => e.key === "Enter" && addCategory()}
-                        />
-                        <Button
-                          type="button"
-                          variant="accent"
-                          onClick={addCategory}
-                          className="px-3 py-1.5 text-xs"
-                          disabled={
-                            !newCategory.trim() ||
-                            categories.includes(newCategory.trim())
-                          }
-                        >
-                          Add
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Item / Expense Name */}
-                  <div className="form-group">
-                    <Label>Item</Label>
-                    <Input
-                      placeholder="What did you spend on?"
-                      value={form.item}
-                      onChange={(e) => setField("item", e.target.value)}
-                      className="error:border-accent form-input-focus"
-                      error={Boolean(form.item.trim() === "")}
-                    />
-                  </div>
-
-                  {/* Quantity Counter */}
-                  <div className="form-group">
-                    <Label>Quantity</Label>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => handleQuantityChange(-1)}
-                        className="h-10 w-10 p-0 font-mono text-accent border-border-muted hover:border-accent hover:text-accent"
-                      >
-                        −
-                      </Button>
-                      <span className="font-mono text-lg font-medium text-ink w-8 text-center">
-                        {form.quantity}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => handleQuantityChange(1)}
-                        className="h-10 w-10 p-0 font-mono text-accent border-border-muted hover:border-accent hover:text-accent"
-                      >
-                        +
-                      </Button>
-                    </div>
-                    <p className="text-[0.7rem] font-sans text-ink/50">
-                      units / items
-                    </p>
-                  </div>
-
-                  {/* Amount / Entry Mode */}
-                  <div className="form-group">
-                    <Label>Amount</Label>
-                    <div className="flex items-center gap-2 mb-2">
-                      <Button
-                        type="button"
-                        variant={form.entryMode === "unit" ? "accent" : "outline"}
-                        onClick={toggleEntryMode}
-                        className="px-3 py-1.5 text-xs font-display"
-                      >
-                        {form.entryMode === "unit" ? "Price × Qty" : "Enter Total"}
-                      </Button>
-                    </div>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-lg text-ink/60">
-                        ₹
-                      </span>
-                      <Input
-                        type="number"
-                        placeholder={form.entryMode === "unit" ? "Unit Price" : "Total Amount"}
-                        value={
-                          form.entryMode === "unit"
-                            ? String(form.unitPrice)
-                            : String(form.total)
-                        }
-                        onChange={
-                          form.entryMode === "unit"
-                            ? handleUnitPriceChange
-                            : handleTotalChange
-                        }
-                        className={cn(
-                          "font-mono text-lg font-medium pl-8 form-input-focus",
-                          form.entryMode === "unit"
-                            ? "error:border-accent"
-                            : ""
-                        )}
-                        error={
-                          form.entryMode === "unit"
-                            ? Boolean(form.unitPrice <= 0)
-                            : Boolean(form.total <= 0)
-                        }
-                      />
-                    </div>
-                    <div className="flex items-baseline gap-1 mt-1">
-                      <span className="font-mono text-xs text-ink/50">Total:</span>
-                      <span className="font-mono text-sm font-medium text-accent">
-                        ₹{form.total}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Date Selector */}
-                  <div className="form-group">
-                    <Label>Date</Label>
-                    <Input
-                      type="date"
-                      value={form.date}
-                      onChange={(e) => setField("date", e.target.value)}
-                      className="font-sans text-sm form-input-focus"
-                    />
-                  </div>
-                </div>
-
-                <div className="mt-6">
-                  <Button
-                    type="submit"
-                    variant="default"
-                    className="w-full font-display py-3"
-                  >
-                    Add Expense →
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Button>
-                </div>
-                </form>
-            </Card>
-
-            {/* Recent Transactions Ledger */}
-            <Card className="p-8 mb-10 card-hover">
-              <div className="section-header">
-                <h2 className="section-title">Recent Transactions</h2>
-              </div>
-
-              {sortedExpenses.length === 0 && inflows.length === 0 ? (
-                <div className="empty-state">
-                  <p className="text-ink/50 font-sans">No transactions yet.</p>
-                  <p className="text-[0.7rem] font-sans text-ink/40 mt-1">
-                    Log your first expense or add money above.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-border-muted">
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase">
-                          Date
-                        </th>
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase">
-                          Item / Source
-                        </th>
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase">
-                          Type
-                        </th>
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase text-right">
-                          Qty
-                        </th>
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase text-right">
-                          Amount
-                        </th>
-                        <th className="pb-3 text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase text-right">
-                          &nbsp;
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {/* Combined activities sorted by date */}
-                      {[
-                        ...expenses.map((e) => ({
-                          ...e,
-                          type: "expense" as const,
-                          sortKey: e.date,
-                        })),
-                        ...inflows.map((i) => ({
-                          ...i,
-                          type: "inflow" as const,
-                          sortKey: i.date,
-                        })),
-                      ]
-                        .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
-                        .map((activity) => {
-                          if (activity.type === "expense") {
-                            return (
-                              <tr
-                                key={activity.id}
-                                className="table-row"
-                              >
-                                <td className="py-4 font-sans text-sm text-ink/70">
-                                  {activity.date}
-                                </td>
-                                <td className="py-4 font-sans text-sm text-ink">
-                                  {activity.item}
-                                </td>
-                                <td className="py-4">
-                                  <span className="badge badge-category">
-                                    {activity.category}
-                                  </span>
-                                </td>
-                                <td className="py-4 text-right">
-                                  <span className="font-mono text-sm font-medium text-ink">
-                                    ×{activity.quantity}
-                                  </span>
-                                </td>
-                                <td className="py-4 text-right">
-                                  <span className="font-mono text-sm font-medium text-accent">
-                                    -₹{activity.total}
-                                  </span>
-                                </td>
-                                <td className="py-4 text-right">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    onClick={() => deleteExpense(activity.id)}
-                                    className="p-1 text-ink/40 hover:text-accent"
-                                    aria-label={`Delete ${activity.item}`}
-                                  >
-                                    <Trash2 className="h-3 w-3" />
-                                  </Button>
-                                </td>
-                              </tr>
-                            )
-                          }
-                          return (
-                            <tr
-                              key={activity.id}
-                              className="table-row"
-                            >
-                              <td className="py-4 font-sans text-sm text-ink/70">
-                                {activity.date}
-                              </td>
-                              <td className="py-4 font-sans text-sm text-ink">
-                                {activity.source}
-                              </td>
-                              <td className="py-4">
-                                <span className="badge badge-inflow">
-                                  Inflow
-                                </span>
-                              </td>
-                              <td className="py-4 text-right">
-                                <span className="font-mono text-sm font-medium text-ink/40">
-                                  –
-                                </span>
-                              </td>
-                              <td className="py-4 text-right">
-                                <span className="font-mono text-sm font-medium text-accent">
-                                  +₹{activity.amount}
-                                </span>
-                              </td>
-                              <td className="py-4 text-right">
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  onClick={() => deleteInflow(activity.id)}
-                                  className="p-1 text-ink/40 hover:text-accent"
-                                  aria-label={`Delete ${activity.source}`}
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
-                              </td>
-                            </tr>
-                          )
-                        })}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </Card>
-          </>
-        ) : (
+        {activeView === "calendar" ? (
           <CalendarView
             profile={profile}
             setProfile={setProfile}
             onReset={onReset}
-            onLogExpenseForDate={onLogExpenseForDate}
+            onLogExpenseForDate={() => {}}
           />
-        )}
+        ) : null}
+
+        {/* Modals */}
+        <AddExpenseDrawer
+          profile={profile}
+          setProfile={setProfile}
+          onClose={() => {}}
+          onExpenseAdded={() => {}}
+        />
+        <AddMoneyDrawer
+          profile={profile}
+          setProfile={setProfile}
+          onClose={() => {}}
+          onInflowAdded={() => {}}
+        />
         <SettingsModal
           profile={profile}
           setProfile={setProfile}
@@ -903,6 +732,60 @@ export function Dashboard({
           onResetUser={onReset}
         />
       </main>
+
+      {/* Floating Bottom Pill Navigation Dock */}
+      <div className="bottom-dock-fernly">
+        <div className="flex items-center justify-between w-full max-w-md mx-auto">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setActiveView("ledger")}
+            className={cn(
+              "rounded-full px-4 py-2 text-xs font-display font-medium flex items-center gap-2 transition-all",
+              activeView === "ledger"
+                ? "bg-accent text-page shadow-sm"
+                : "bg-transparent text-ink/60 hover:bg-surface/50"
+            )}
+          >
+            <List className="h-3.5 w-3.5" /> Dashboard
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {}}
+            className={cn(
+              "rounded-full px-4 py-2 text-xs font-display font-medium flex items-center gap-2 transition-all",
+              "bg-transparent text-ink/60 hover:bg-surface/50 relative"
+            )}
+          >
+            <BarChart3 className="h-3.5 w-3.5" /> Ledger
+            {sortedExpenses.length > 0 && (
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-accent" />
+            )}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setActiveView("calendar")}
+            className={cn(
+              "rounded-full px-4 py-2 text-xs font-display font-medium flex items-center gap-2 transition-all",
+              activeView === "calendar"
+                ? "bg-accent text-page shadow-sm"
+                : "bg-transparent text-ink/60 hover:bg-surface/50"
+            )}
+          >
+            <Calendar className="h-3.5 w-3.5" /> Calendar
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setSettingsOpen(true)}
+            className="rounded-full px-4 py-2 text-xs font-display font-medium flex items-center gap-2 transition-all bg-transparent text-ink/60 hover:bg-surface/50"
+          >
+            <Settings className="h-3.5 w-3.5" /> Settings
+          </Button>
+        </div>
+      </div>
     </div>
   )
 }

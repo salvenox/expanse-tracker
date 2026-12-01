@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { motion, AnimatePresence } from "motion/react"
-import { ChevronLeft, ChevronRight, Trash2, Plus, ArrowRight } from "lucide-react"
+import { ChevronLeft, ChevronRight, Trash2, Plus, RotateCcw } from "lucide-react"
 
 import type { UserProfile, Expense } from "@/types/profile"
 import { saveProfile, clearProfile } from "@/lib/storage"
@@ -108,10 +108,10 @@ export function CalendarView({
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-display font-black text-3xl md:text-5xl tracking-tighter text-ink mb-1">
+            <h1 className="font-display font-black text-3xl md:text-5xl tracking-[-0.035em] text-ink mb-1 leading-tight">
               Calendar & Insights
             </h1>
-            <p className="text-lg text-ink/60 font-sans">
+            <p className="text-lg text-ink-muted font-sans">
               Monthly spending overview for {profile.name}
             </p>
           </div>
@@ -123,47 +123,45 @@ export function CalendarView({
                 onReset()
               }
             }}
-            className="text-xs px-3 py-1.5 font-display border-border-muted hover:border-accent hover:text-accent"
+            className="icon-btn-fernly border-border hover:border-accent hover:text-accent"
           >
-            <ArrowRight className="ml-2 h-3 w-3" /> Switch User
+            <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
 
         {/* Month Navigation */}
-        <Card className="p-6 mb-8 card-hover">
-          <div className="section-header">
-            <div className="flex items-center justify-between">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={prevMonth}
-                className="h-10 px-4 text-xs font-display border-border-muted hover:border-accent hover:text-accent"
-              >
-                <ChevronLeft className="h-3 w-3 mr-1" /> Prev Month
-              </Button>
-              <div className="text-center">
-                <span className="font-display font-black text-xl text-ink tracking-tight">
-                  {monthYear}
-                </span>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={nextMonth}
-                className="h-10 px-4 text-xs font-display border-border-muted hover:border-accent hover:text-accent"
-              >
-                Next Month <ChevronRight className="h-3 w-3 ml-1" />
-              </Button>
+        <Card className="p-6 mb-8 card-fernly-hover">
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={prevMonth}
+              className="icon-btn-fernly"
+            >
+              <ChevronLeft className="h-3 w-3" />
+            </Button>
+            <div className="text-center flex-1">
+              <span className="font-display font-black text-xl text-ink tracking-tight">
+                {monthYear}
+              </span>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={nextMonth}
+              className="icon-btn-fernly"
+            >
+              <ChevronRight className="h-3 w-3" />
+            </Button>
           </div>
 
           {/* Calendar Grid */}
-          <div className="mt-6">
+          <div className="mt-4">
             <div className="grid grid-cols-7 gap-1 mb-3">
               {WEEKDAYS.map((day) => (
                 <div
                   key={day}
-                  className="text-center text-[0.7rem] font-display font-semibold text-ink/50 tracking-wider uppercase"
+                  className="text-center text-[0.65rem] font-display font-semibold text-ink-muted tracking-wider uppercase"
                 >
                   {day}
                 </div>
@@ -189,24 +187,24 @@ export function CalendarView({
                     variant="outline"
                     onClick={() => setSelectedDate(date)}
                     className={cn(
-                      "aspect-square rounded-lg border justify-center p-0 text-center font-mono text-sm transition-all duration-200",
+                      "aspect-square rounded-xl border justify-center p-0 text-center font-mono text-sm transition-all duration-200",
                       isSelected
                         ? "ring-2 ring-accent ring-offset-1 ring-offset-page"
                         : "",
                       isToday && "border-accent text-accent",
                       hasExpenses
                         ? cn(
-                            "bg-gradient-to-b from-accent/5 to-transparent border-accent/30",
+                            "bg-gradient-to-b from-accent/5 to-transparent border-accent/20",
                             total > 500 ? "text-accent font-medium" : "text-ink/60"
                           )
-                        : "border-border-muted bg-surface text-ink/40 hover:bg-surface/80 hover:border-accent/50"
+                        : "border-border bg-surface text-ink/40 hover:bg-surface/80 hover:border-accent/50"
                     )}
                   >
                     <span className={cn("block leading-none", hasExpenses && "text-accent font-medium")}>
                       {day}
                     </span>
                     {hasExpenses && (
-                      <span className="block mt-1 text-[0.65rem] font-mono text-accent font-medium">
+                      <span className="block mt-1 text-[0.6rem] font-mono text-accent font-medium tabular-nums">
                         ₹{total}
                       </span>
                     )}
@@ -219,11 +217,13 @@ export function CalendarView({
 
         {/* Category Breakdown */}
         {categoryBreakdown.length > 0 && (
-          <Card className="p-6 card-hover">
-            <div className="section-header">
-              <h2 className="section-title">Category Breakdown</h2>
-              <span className="font-mono text-sm text-ink/60">
-                Total: ₹{monthTotal}
+          <Card className="p-6 card-fernly-hover">
+            <div className="flex items-baseline justify-between mb-4">
+              <h2 className="font-display font-black text-xl text-ink tracking-tight">
+                Category Breakdown
+              </h2>
+              <span className="font-mono text-sm text-ink-muted tabular-nums">
+                Total: ₹{monthTotal.toFixed(0)}
               </span>
             </div>
             <div className="space-y-3">
@@ -233,11 +233,11 @@ export function CalendarView({
                     <span className="font-display font-medium text-ink text-sm">
                       {category}
                     </span>
-                    <span className="font-mono text-sm font-medium text-ink">
-                      ₹{total} ({percent.toFixed(0)}%)
+                    <span className="font-mono text-sm font-medium text-ink tabular-nums">
+                      ₹{total.toFixed(0)} ({percent.toFixed(0)}%)
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full border border-border-muted bg-surface overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full border border-border bg-surface-muted overflow-hidden">
                     <div
                       className="h-full bg-accent"
                       style={{ width: `${Math.min(percent, 100)}%` }}
@@ -251,8 +251,8 @@ export function CalendarView({
 
         {/* Empty state if no categories */}
         {categoryBreakdown.length === 0 && (
-          <div className="empty-state">
-            <p className="text-ink/50 font-sans">No spending this month.</p>
+          <div className="empty-state-fernly">
+            <p className="text-ink-muted font-sans">No spending this month.</p>
           </div>
         )}
 
@@ -273,14 +273,14 @@ export function CalendarView({
               exit={{ opacity: 0 }}
               className="fixed inset-0 bg-ink/50 backdrop-blur-sm"
             />
-            <Card className="w-full max-w-md p-6 mx-4 shadow-2xl card-hover">
-              <div className="section-header">
+            <Card className="w-full max-w-md p-6 mx-4 shadow-2xl card-fernly-hover">
+              <div className="flex items-baseline justify-between mb-4">
                 <div>
                   <h2 className="font-display font-black text-xl text-ink tracking-tight">
                     {selectedDate}
                   </h2>
-                  <p className="font-mono text-lg font-medium text-accent">
-                    Total Spent: ₹{totalForDate(selectedDate)}
+                  <p className="font-mono text-lg font-medium text-accent tabular-nums">
+                    Total Spent: ₹{totalForDate(selectedDate).toFixed(0)}
                   </p>
                 </div>
                 <Button
@@ -299,23 +299,25 @@ export function CalendarView({
                     {expensesByDate[selectedDate].map((expense) => (
                       <div
                         key={expense.id}
-                        className="flex items-start justify-between gap-3 py-3 border-b border-border-muted last:border-0"
+                        className="flex items-start justify-between gap-3 py-3 border-b border-border last:border-0"
                       >
                         <div className="flex-1">
                           <div className="flex items-baseline gap-2">
-                            <span className="font-sans text-sm text-ink font-medium">
+                            <span className="font-sans text-sm font-medium text-ink truncate">
                               {expense.item}
                             </span>
-                            <span className="badge badge-category">
+                            <span className={cn(
+                              "inline-flex items-center gap-1 rounded border border-border bg-surface/50 px-2 py-0.5 text-[0.6rem] font-display font-medium text-ink-muted"
+                            )}>
                               {expense.category}
                             </span>
                           </div>
                           <div className="flex items-baseline gap-1 mt-1">
-                            <span className="font-mono text-xs text-ink/50">
+                            <span className="font-mono text-xs text-ink-muted tabular-nums">
                               ×{expense.quantity}
                             </span>
-                            <span className="font-mono text-sm font-medium text-ink">
-                              ₹{expense.total}
+                            <span className="font-mono text-sm font-medium text-ink tabular-nums">
+                              ₹{expense.total.toFixed(0)}
                             </span>
                           </div>
                         </div>
@@ -333,7 +335,7 @@ export function CalendarView({
                   </div>
                 ) : (
                   <div className="text-center py-6">
-                    <p className="text-ink/50 font-sans mb-3">
+                    <p className="text-ink-muted font-sans mb-3">
                       No expenses logged for this date.
                     </p>
                     <Button
@@ -343,7 +345,7 @@ export function CalendarView({
                         onLogExpenseForDate(selectedDate!)
                         setSelectedDate(null)
                       }}
-                      className="w-full font-display py-2.5"
+                      className="w-full font-display py-2.5 rounded-full"
                     >
                       <Plus className="mr-2 h-4 w-4" /> Log Expense for this Date
                     </Button>

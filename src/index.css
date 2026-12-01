@@ -1,24 +1,62 @@
-@import url("https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;600;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap");
 
 @import "tailwindcss";
 
 @theme {
-  --ea-page: #f6f4f0;
-  --ea-ink: #171412;
-  --ea-accent: #ff4829;
-  --ea-surface: #ebe7df;
-  --ea-border: rgb(23 20 18 / 0.15);
+  /* Light mode tokens (default) */
+  --ea-page: #e9ebe9;
+  --ea-surface: #fdfdfc;
+  --ea-surface-muted: #f5f6f5;
+  --ea-border: #e3e7e4;
+  --ea-ink: #131a15;
+  --ea-ink-muted: #646d67;
+  --ea-accent: #1d7347;
+  --ea-accent-deep: #0d3521;
+  --ea-forest-gradient: linear-gradient(135deg, #165937 0%, #0d3521 100%);
+  --ea-forest-gradient-vertical: linear-gradient(180deg, #1d7347, #0d3521);
+  --ea-shadow-soft: 0 1px 2px rgb(19 26 21 / 0.04), 0 8px 24px -12px rgb(19 26 21 / 0.10);
+  --ea-shadow-card: 0 1px 3px 0 rgb(19 26 21 / 0.08), 0 4px 12px -2px rgb(19 26 21 / 0.06);
+  --shadow-fernly: var(--ea-shadow-soft);
+  --shadow-fernly-card: var(--ea-shadow-card);
 
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Figtree", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Plus Jakarta Sans", ui-serif, Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
   --color-page: var(--ea-page);
-  --color-ink: var(--ea-ink);
-  --color-accent: var(--ea-accent);
   --color-surface: var(--ea-surface);
-  --color-border-muted: var(--ea-border);
+  --color-surface-muted: var(--ea-surface-muted);
+  --color-border: var(--ea-border);
+  --color-ink: var(--ea-ink);
+  --color-ink-muted: var(--ea-ink-muted);
+  --color-accent: var(--ea-accent);
+  --color-accent-deep: var(--ea-accent-deep);
+}
+
+[data-theme="dark"] {
+  /* Dark mode tokens */
+  --ea-page: #0a0e0b;
+  --ea-surface: #172019;
+  --ea-surface-muted: #131c16;
+  --ea-border: #243029;
+  --ea-ink: #e7eee9;
+  --ea-ink-muted: #9ba69f;
+  --ea-accent: #4ade80;
+  --ea-accent-deep: #1d7347;
+  --ea-forest-gradient: linear-gradient(135deg, #165937 0%, #0d3521 100%);
+  --ea-forest-gradient-vertical: linear-gradient(180deg, #1d7347, #0d3521);
+  --ea-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --ea-shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.5), 0 4px 12px -2px rgb(0 0 0 / 0.4);
+
+  --color-page: var(--ea-page);
+  --color-surface: var(--ea-surface);
+  --color-surface-muted: var(--ea-surface-muted);
+  --color-border: var(--ea-border);
+  --color-ink: var(--ea-ink);
+  --color-ink-muted: var(--ea-ink-muted);
+  --color-accent: var(--ea-accent);
+  --color-accent-deep: var(--ea-accent-deep);
 }
 
 html,
@@ -26,7 +64,7 @@ body {
   background-color: var(--ea-page);
   color: var(--ea-ink);
   font-family: var(--font-sans);
-  font-feature-settings: "cv01", "cv02", "cv03", "cv04";
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -35,6 +73,7 @@ body {
   min-height: 100vh;
 }
 
+/* Utility color classes */
 .bg-page {
   background-color: var(--ea-page);
 }
@@ -43,15 +82,23 @@ body {
   background-color: var(--ea-surface);
 }
 
+.bg-surface-muted {
+  background-color: var(--ea-surface-muted);
+}
+
 .text-ink {
   color: var(--ea-ink);
+}
+
+.text-ink-muted {
+  color: var(--ea-ink-muted);
 }
 
 .text-accent {
   color: var(--ea-accent);
 }
 
-.border-muted {
+.border-fernly {
   border-color: var(--ea-border);
 }
 
@@ -63,90 +110,170 @@ body {
   font-family: var(--font-display);
 }
 
-/* Modern card variants */
-.card {
-  @apply rounded-xl border border-border-muted bg-surface shadow-sm transition-all duration-200 hover:shadow-md;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.card-hover {
-  @apply rounded-xl border border-border-muted bg-surface shadow-sm transition-all duration-200 hover:shadow-md hover:border-accent/50;
+/* Soft card shadow */
+.shadow-fernly {
+  box-shadow: var(--ea-shadow-soft);
 }
 
-/* Section headers */
-.section-header {
+.shadow-fernly-card {
+  box-shadow: var(--ea-shadow-card);
+}
+
+/* Modern card */
+.card-fernly {
+  @apply rounded-[20px] border border-border bg-surface shadow-fernly-card transition-all duration-200;
+}
+
+.card-fernly-hover {
+  @apply rounded-[20px] border border-border bg-surface shadow-fernly-card transition-all duration-200 hover:shadow-lg hover:border-accent/40;
+}
+
+/* Section header layout */
+.section-header-fernly {
   @apply flex items-baseline justify-between mb-6;
 }
 
-.section-title {
-  @apply font-display font-black text-xl text-ink tracking-tight;
+.section-title-fernly {
+  @apply font-display font-semibold text-3xl tracking-[-0.035em] text-ink;
 }
 
-.section-subtitle {
-  @apply text-[0.7rem] font-sans text-ink/50;
+.section-subtitle-fernly {
+  @apply text-sm font-sans text-ink-muted;
 }
 
-/* Form group styling */
-.form-group {
-  @apply flex flex-col gap-2;
+/* Pill tab */
+.pill-tab-fernly {
+  @apply rounded-full px-4 py-2 text-xs font-display font-medium transition-all duration-200;
 }
 
-.form-label {
-  @apply text-xs font-display font-semibold text-ink/50 tracking-wider uppercase;
-}
-
-.form-input-focus {
-  @apply focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent;
-}
-
-/* Pill tabs for view switcher */
-.pill-tab {
-  @apply rounded-full px-4 py-2 text-xs font-display tracking-tight transition-all duration-200;
-}
-
-.pill-tab-active {
+.pill-tab-active-fernly {
   @apply bg-accent text-page shadow-sm;
 }
 
-.pill-tab-inactive {
-  @apply border border-border-muted bg-surface text-ink hover:bg-surface/80 hover:border-accent/50;
+.pill-tab-inactive-fernly {
+  @apply border border-border bg-surface text-ink hover:bg-surface/80 hover:border-accent/50;
 }
 
-/* Metric card accent variants */
-.metric-primary {
-  @apply border-border-muted bg-surface text-ink;
+/* Form styling */
+.form-group-fernly {
+  @apply flex flex-col gap-1.5;
 }
 
-.metric-success {
-  @apply border-border-muted bg-surface text-ink;
+.form-label-fernly {
+  @apply text-[0.65rem] font-display font-semibold text-ink-muted tracking-wider uppercase;
 }
 
-.metric-warning {
-  @apply border-accent bg-accent text-page;
+.form-input-fernly {
+  @apply rounded-full border border-border bg-transparent px-4 py-2.5 text-sm font-sans text-ink transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50;
 }
 
-/* Table row styling (use `group` class directly in JSX) */
-.table-row {
-  @apply border-b border-border-muted hover:bg-surface/50 transition-colors;
+.form-input-fernly.error {
+  @apply border-accent focus-visible:ring-accent;
 }
 
-/* Badge styling */
-.badge {
-  @apply inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[0.65rem] font-display font-medium;
+/* Metric KPI card */
+.kpi-card-fernly {
+  @apply rounded-[20px] p-5 border border-border bg-surface shadow-fernly-card relative overflow-hidden;
 }
 
-.badge-category {
-  @apply border-border-muted bg-surface text-ink/70;
+.kpi-card-hero {
+  @apply bg-gradient-to-br from-[#165937] to-[#0d3521] text-page border-transparent;
 }
 
-.badge-inflow {
-  @apply border-accent/30 bg-accent/10 text-accent;
+/* Trend badge */
+.trend-badge-fernly {
+  @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.6rem] font-display font-medium;
 }
 
-.badge-low-balance {
-  @apply border-page bg-page text-ink;
+/* Icon button */
+.icon-btn-fernly {
+  @apply w-9 h-9 rounded-full flex items-center justify-center border border-border bg-surface text-ink transition-all duration-200 hover:bg-surface-muted hover:border-accent/50;
+}
+
+.icon-btn-fernly.accent {
+  @apply bg-accent text-page border-transparent hover:bg-accent/90;
+}
+
+/* Table row */
+.table-row-fernly {
+  @apply border-b border-border hover:bg-surface-muted transition-colors duration-150;
 }
 
 /* Empty state */
-.empty-state {
+.empty-state-fernly {
   @apply text-center py-12;
+}
+
+/* Bar chart pill */
+.bar-pill-fernly {
+  @apply rounded-full transition-all duration-300;
+}
+
+/* Floating tooltip */
+.tooltip-pill-fernly {
+  @apply absolute -top-10 left-1/2 -translate-x-1/2 rounded-full bg-ink text-page px-2 py-1 text-[0.6rem] font-display font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 pointer-events-none;
+}
+
+/* Bottom nav dock */
+.bottom-dock-fernly {
+  @apply fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-border bg-surface/95 backdrop-blur-md px-3 py-2 shadow-xl z-50;
+}
+
+/* Modal backdrop */
+.modal-backdrop-fernly {
+  @apply fixed inset-0 z-50 flex items-center justify-center p-4;
+}
+
+.modal-overlay-fernly {
+  @apply fixed inset-0 bg-ink/40 backdrop-blur-sm;
+}
+
+.modal-panel-fernly {
+  @apply w-full max-w-md bg-surface rounded-[24px] border border-border shadow-2xl p-6;
+}
+
+/* Status pill (negative / positive) */
+.status-pill-negative {
+  @apply inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 text-rose-700 px-2 py-0.5 text-[0.6rem] font-display font-medium;
+}
+
+[data-theme="dark"] .status-pill-negative {
+  @apply border-rose-900/30 bg-rose-900/20 text-rose-300;
+}
+
+.status-pill-positive {
+  @apply inline-flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 text-emerald-700 px-2 py-0.5 text-[0.6rem] font-display font-medium;
+}
+
+[data-theme="dark"] .status-pill-positive {
+  @apply border-emerald-900/30 bg-emerald-900/20 text-emerald-300;
+}
+
+/* Avatar circle */
+.avatar-fernly {
+  @apply w-8 h-8 rounded-full flex items-center justify-center text-[0.65rem] font-display font-semibold;
+}
+
+/* Deep gradient text */
+.text-forest-gradient {
+  background: var(--ea-forest-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Concentric swirl pattern */
+.swirl-pattern {
+  background: repeating-radial-gradient(
+    circle at center,
+    var(--ea-accent-deep) 0,
+    var(--ea-accent-deep) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.15;
 }

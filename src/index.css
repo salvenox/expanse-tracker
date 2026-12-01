@@ -2,6 +2,8 @@
 
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   /* Light mode tokens (default) */
   --ea-page: #e9ebe9;
@@ -164,11 +166,11 @@ body {
 }
 
 .form-label-fernly {
-  @apply text-[0.65rem] font-display font-semibold text-ink-muted tracking-wider uppercase;
+  @apply text-[0.65rem] font-display font-semibold text-ink tracking-wider uppercase;
 }
 
 .form-input-fernly {
-  @apply rounded-full border border-border bg-transparent px-4 py-2.5 text-sm font-sans text-ink transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50;
+  @apply rounded-full border border-border bg-transparent px-4 py-2.5 text-sm font-sans text-ink placeholder:text-ink/60 transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent focus-visible:border-accent disabled:cursor-not-allowed disabled:opacity-50;
 }
 
 .form-input-fernly.error {
@@ -225,7 +227,7 @@ body {
 
 /* Modal backdrop */
 .modal-backdrop-fernly {
-  @apply fixed inset-0 z-50 flex items-center justify-center p-4;
+  @apply fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6;
 }
 
 .modal-overlay-fernly {

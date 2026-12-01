@@ -112,7 +112,7 @@ export function AddExpenseDrawer({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-60 flex items-end justify-center p-4 pb-20"
+        className="fixed inset-0 z-60 overflow-y-auto flex items-center justify-center p-4 sm:p-6"
       >
         <motion.div
           initial={{ opacity: 0 }}
@@ -128,7 +128,7 @@ export function AddExpenseDrawer({
           initial={{ y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 40, opacity: 0 }}
-          className="relative z-50 w-full max-w-lg bg-[#FDFDFC] dark:bg-[#172019] rounded-[32px] border border-[#E3E7E4] shadow-2xl p-6 mb-4 filter-none backdrop-filter-none"
+          className="relative z-50 my-auto max-h-[90vh] overflow-y-auto w-full max-w-lg bg-[var(--ea-surface)] text-[var(--ea-ink)] border-[var(--ea-border)] rounded-[32px] shadow-2xl p-6 mb-4 filter-none backdrop-filter-none"
         >
           <div className="flex items-baseline justify-between mb-6">
             <div>

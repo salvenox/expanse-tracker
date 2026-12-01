@@ -118,7 +118,7 @@ export function SettingsModal({
             initial={{ scale: 0.95, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.95, opacity: 0 }}
-            className="relative z-50 modal-panel-fernly bg-[#FDFDFC] dark:bg-[#172019] filter-none backdrop-filter-none"
+            className="relative z-50 my-auto max-h-[90vh] overflow-y-auto w-full max-w-md modal-panel-fernly bg-[var(--ea-surface)] text-[var(--ea-ink)] border-[var(--ea-border)] filter-none backdrop-filter-none"
           >
             <div className="flex items-baseline justify-between mb-6">
               <div>

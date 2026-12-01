@@ -268,12 +268,10 @@ body {
 
 /* Concentric swirl pattern */
 .swirl-pattern {
-  background: repeating-radial-gradient(
-    circle at center,
-    var(--ea-accent-deep) 0,
-    var(--ea-accent-deep) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+  background: repeating-radial-gradient(circle at center,
+      var(--ea-accent-deep) 0,
+      var(--ea-accent-deep) 1px,
+      transparent 1px,
+      transparent 4px);
   opacity: 0.15;
 }

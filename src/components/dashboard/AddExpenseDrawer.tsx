@@ -14,11 +14,13 @@ export function AddExpenseDrawer({
   setProfile,
   onClose,
   onExpenseAdded,
+  initialDate,
 }: {
   profile: UserProfile
   setProfile: React.Dispatch<React.SetStateAction<UserProfile | null>>
   onClose: () => void
   onExpenseAdded: () => void
+  initialDate?: string | null
 }) {
   const [open, setOpen] = useState(true)
   const [form, setForm] = useState({
@@ -27,7 +29,7 @@ export function AddExpenseDrawer({
     quantity: 1,
     unitPrice: 0,
     total: 0,
-    date: new Date().toISOString().slice(0, 10),
+    date: initialDate || new Date().toISOString().slice(0, 10),
     entryMode: "unit" as "unit" | "direct",
   })
   const [categories, setCategories] = useState<string[]>(profile.spendingCategories || [])

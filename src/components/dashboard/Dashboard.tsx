@@ -43,6 +43,9 @@ export function Dashboard({
   const [activeView, setActiveView] = useState<"ledger" | "calendar">("ledger")
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [theme, setTheme] = useState("light")
+  const [showAddExpense, setShowAddExpense] = useState(false)
+  const [showAddMoney, setShowAddMoney] = useState(false)
+  const [addExpenseInitialDate, setAddExpenseInitialDate] = useState<string | null>(null)
   const [showSearch, setShowSearch] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -327,7 +330,7 @@ export function Dashboard({
             <Button
               type="button"
               variant="accent"
-              onClick={() => {}}
+              onClick={() => setShowAddExpense(true)}
               className="w-full md:w-auto rounded-full bg-gradient-to-b from-[#1d7347] to-[#0d3521] text-page font-display font-semibold text-sm px-6 py-2.5 shadow-sm hover:shadow-md"
             >
               <Plus className="h-4 w-4 mr-2" /> Add Expense
@@ -335,7 +338,7 @@ export function Dashboard({
             <Button
               type="button"
               variant="outline"
-              onClick={() => {}}
+              onClick={() => setShowAddMoney(true)}
               className="w-full md:w-auto rounded-full border-2 border-[0D3521] bg-surface text-ink font-display font-semibold text-sm px-6 py-2.5 hover:bg-[0D3521] hover:text-page transition-all"
             >
               <Plus className="h-4 w-4 mr-2" /> Add Money
@@ -533,7 +536,7 @@ export function Dashboard({
                   <Button
                     type="button"
                     variant="outline"
-              onClick={() => {}}
+                    onClick={() => setShowAddExpense(true)}
                     className="px-2.5 py-1 text-xs font-display border-border bg-surface text-ink hover:bg-accent hover:text-page"
                   >
                     <Plus className="h-3 w-3 mr-1" /> Add
@@ -692,7 +695,7 @@ export function Dashboard({
                   type="button"
                   variant="outline"
                   className="w-8 h-8 rounded-full p-0 text-accent border-accent hover:bg-accent hover:text-page"
-                  onClick={() => {}}
+                  onClick={() => setShowAddMoney(true)}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -707,23 +710,34 @@ export function Dashboard({
             profile={profile}
             setProfile={setProfile}
             onReset={onReset}
-            onLogExpenseForDate={() => {}}
+            onLogExpenseForDate={(date) => {
+              setAddExpenseInitialDate(date)
+              setShowAddExpense(true)
+            }}
           />
         ) : null}
 
         {/* Modals */}
-        <AddExpenseDrawer
-          profile={profile}
-          setProfile={setProfile}
-          onClose={() => {}}
-          onExpenseAdded={() => {}}
-        />
-        <AddMoneyDrawer
-          profile={profile}
-          setProfile={setProfile}
-          onClose={() => {}}
-          onInflowAdded={() => {}}
-        />
+        {showAddExpense && (
+          <AddExpenseDrawer
+            profile={profile}
+            setProfile={setProfile}
+            onClose={() => {
+            setShowAddExpense(false)
+            setAddExpenseInitialDate(null)
+          }}
+            onExpenseAdded={() => setShowAddExpense(false)}
+            initialDate={addExpenseInitialDate}
+          />
+        )}
+        {showAddMoney && (
+          <AddMoneyDrawer
+            profile={profile}
+            setProfile={setProfile}
+            onClose={() => setShowAddMoney(false)}
+            onInflowAdded={() => setShowAddMoney(false)}
+          />
+        )}
         <SettingsModal
           profile={profile}
           setProfile={setProfile}

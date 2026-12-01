@@ -15,19 +15,18 @@ import {
   Clock,
   Wallet,
   ChevronRight,
-  ChevronLeft,
 } from "lucide-react"
 
 import type { UserProfile, Expense, Inflow } from "@/types/profile"
 import { saveProfile, clearProfile } from "@/lib/storage"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { AddExpenseDrawer } from "./AddExpenseDrawer"
 import { AddMoneyDrawer } from "./AddMoneyDrawer"
 import { CalendarView } from "./CalendarView"
 import { SettingsModal } from "./SettingsModal"
+import { CalendarDatePicker } from "./CalendarDatePicker"
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
@@ -50,6 +49,12 @@ export function Dashboard({
   const [addExpenseInitialDate, setAddExpenseInitialDate] = useState<string | null>(null)
   const [editingDateId, setEditingDateId] = useState<string | null>(null)
   const [activeDate, setActiveDate] = useState(new Date().toISOString().slice(0, 10))
+  const datesWithTransactions = useMemo(() => {
+    const dates = new Set<string>()
+    expenses.forEach((e) => dates.add(e.date))
+    inflows.forEach((i) => dates.add(i.date))
+    return Array.from(dates)
+  }, [expenses, inflows])
   const [showSearch, setShowSearch] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
 
@@ -350,46 +355,11 @@ export function Dashboard({
                     {getInitials(profile.name)}
                   </div>
                 {/* Active Date Selector */}
-                <div className='flex items-center gap-2 rounded-full border border-[#E3E7E4] bg-[#FDFDFC] px-2 py-1 [data-theme="dark"]:border-[#243029] [data-theme="dark"]:bg-[#172019]'>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      const d = new Date(activeDate)
-                      d.setDate(d.getDate() - 1)
-                      setActiveDate(d.toISOString().slice(0, 10))
-                    }}
-                    className="p-1 text-ink/60 hover:text-accent shrink-0"
-                    aria-label="Previous day"
-                  >
-                    <ChevronLeft className='h-3 w-3 shrink-0 text-ink [data-theme="dark"]:text-[#E7EEE9]' />
-                  </Button>
-                  <span className='text-xs font-display font-medium text-ink whitespace-nowrap shrink-0 [data-theme="dark"]:text-[#E7EEE9]'>
-                    {activeDate}
-                  </span>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => {
-                      const d = new Date(activeDate)
-                      d.setDate(d.getDate() + 1)
-                      setActiveDate(d.toISOString().slice(0, 10))
-                    }}
-                    className="p-1 text-ink/60 hover:text-accent shrink-0"
-                    aria-label="Next day"
-                  >
-                    <ChevronRight className='h-3 w-3 shrink-0 text-ink [data-theme="dark"]:text-[#E7EEE9]' />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setActiveDate(new Date().toISOString().slice(0, 10))}
-                    className="p-1 text-accent shrink-0"
-                    aria-label="Today"
-                  >
-                    Today
-                  </Button>
-                </div>
+                <CalendarDatePicker
+                  value={activeDate}
+                  onChange={setActiveDate}
+                  datesWithTransactions={datesWithTransactions}
+                />
               </div>
               </div>
             </div>
@@ -656,34 +626,20 @@ export function Dashboard({
                               {isInflow ? activity.source : activity.item}
                             </p>
                             {editingDateId === activity.id ? (
-                              <div className="flex items-center gap-2">
-                                <Input
-                                  type="date"
-                                  value={activity.date}
-                                  onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                                    changeEntryDate(
-                                      activity.id,
-                                      isInflow ? "inflow" : "expense",
-                                      e.target.value
-                                    )
-                                  }
-                                  className="form-input-fernly font-sans text-sm w-32"
-                                  onBlur={() => setEditingDateId(null)}
-                                  onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
-                                    if (e.key === "Enter") {
-                                      ;(e.target as HTMLInputElement).blur()
-                                    }
-                                  }}
-                                />
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  onClick={() => setEditingDateId(null)}
-                                  className="p-1 text-ink/40 hover:text-accent"
-                                >
-                                  <X className="h-3 w-3" />
-                                </Button>
-                              </div>
+                              <CalendarDatePicker
+                                value={activity.date}
+                                onChange={(d) =>
+                                  changeEntryDate(
+                                    activity.id,
+                                    isInflow ? "inflow" : "expense",
+                                    d
+                                  )
+                                }
+                                datesWithTransactions={[
+                                  ...expenses.map((e) => e.date),
+                                  ...inflows.map((i) => i.date),
+                                ]}
+                              />
                             ) : (
                               <p
                                 className="text-[0.65rem] text-ink-muted font-sans cursor-pointer hover:text-accent"

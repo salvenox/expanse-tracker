@@ -737,40 +737,40 @@ export function Dashboard({
           </Card>
 
           {/* Extra Money & Savings Swirl Card */}
-          <Card className="p-5 card-fernly-hover lg:col-span-3 swirl-pattern relative overflow-hidden">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="font-display font-black text-lg text-ink tracking-tight">
-                Extra Inflows
-              </h2>
-              <span className="font-mono text-lg font-bold text-accent tabular-nums">
-                +₹{totalExtraIncome.toFixed(0)}
-              </span>
-            </div>
-            <div className="flex justify-between items-end">
+          <Card
+            className="relative overflow-hidden rounded-[20px] p-5 lg:col-span-3 min-w-0"
+            style={{
+              background: "linear-gradient(145deg, #134A2E 0%, #082416 100%)",
+              color: "#F2F8F4",
+            }}
+          >
+            <div
+              className="absolute inset-0 swirl-pattern opacity-20 pointer-events-none"
+            />
+            <div className="relative z-10 flex flex-col justify-between gap-4 min-w-0">
+              <div className="flex items-baseline justify-between">
+                <h2 className="font-display font-semibold text-lg text-white tracking-tight">
+                  Extra Inflows
+                </h2>
+                <Button
+                  type="button"
+                  variant="default"
+                  onClick={() => setShowAddMoney(true)}
+                  className="w-9 h-9 rounded-full p-0 bg-white text-[#0D3521] hover:bg-white/90"
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
               <div>
-                <p className="text-xs text-ink-muted">
+                <p className="text-3xl font-bold tabular-nums text-white tracking-tight">
+                  +₹{totalExtraIncome.toFixed(0)}
+                </p>
+                <p className="text-xs text-white/75 mt-1">
                   Total extra money added this month
                 </p>
-                <p className="text-sm font-sans text-ink">
+                <p className="text-xs text-white/75">
                   {inflows.length} inflow{inflows.length !== 1 ? "s" : ""} logged
                 </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-8 h-8 rounded-full p-0 text-ink hover:text-accent hover:bg-surface/50"
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-8 h-8 rounded-full p-0 text-accent border-accent hover:bg-accent hover:text-page"
-                  onClick={() => setShowAddMoney(true)}
-                >
-                  <Plus className="h-4 w-4" />
-                </Button>
               </div>
             </div>
           </Card>
